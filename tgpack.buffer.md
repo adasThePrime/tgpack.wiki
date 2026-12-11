@@ -37,7 +37,7 @@ and querying the current size.
 
 ### Examples
 
-```pycon
+```python
 >>> buf = Buffer()
 >>> buf.write(b"\x01\x02")
 >>> buf.write_byte(0xFF)
@@ -95,7 +95,7 @@ Provides bounds-checked reads, peek and position control.
 
 ### Examples
 
-```pycon
+```python
 >>> r = Reader(b"\x01\x02\x03")
 >>> r.read(2)
 b'\x01\x02'
