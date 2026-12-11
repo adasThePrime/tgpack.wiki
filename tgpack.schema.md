@@ -11,7 +11,7 @@ with compact binary serialization.
 
 ### Examples
 
-```pycon
+```python
 >>> from tgpack import CallbackData, UInt8, UInt16, Bool
 >>>
 >>> class Vote(CallbackData, prefix=1):
@@ -57,7 +57,7 @@ to assign a unique routing prefix.
 
 ### Examples
 
-```pycon
+```python
 >>> from tgpack import CallbackData, UInt8, UInt16
 >>>
 >>> class Vote(CallbackData, prefix=1):
