@@ -38,26 +38,24 @@ score: UInt8 = field(ge=0, le=100, default=50)
   * [`validate`](#tgpack.fields.BitFlags.validate)
   * [`write`](#tgpack.fields.BitFlags.write)
 * [`Bool`](#tgpack.fields.Bool)
-  * [`max_size`](#tgpack.fields.Bool.max_size)
-  * [`min_size`](#tgpack.fields.Bool.min_size)
   * [`read`](#tgpack.fields.Bool.read)
   * [`validate`](#tgpack.fields.Bool.validate)
   * [`write`](#tgpack.fields.Bool.write)
 * [`Enum16`](#tgpack.fields.Enum16)
 * [`Enum8`](#tgpack.fields.Enum8)
 * [`Field`](#tgpack.fields.Field)
-  * [`fixed_size`](#tgpack.fields.Field.fixed_size)
-  * [`max_size`](#tgpack.fields.Field.max_size)
   * [`min_size`](#tgpack.fields.Field.min_size)
+  * [`max_size`](#tgpack.fields.Field.max_size)
+  * [`fixed_size`](#tgpack.fields.Field.fixed_size)
   * [`read`](#tgpack.fields.Field.read)
   * [`size_of`](#tgpack.fields.Field.size_of)
   * [`validate`](#tgpack.fields.Field.validate)
   * [`write`](#tgpack.fields.Field.write)
 * [`FieldInfo`](#tgpack.fields.FieldInfo)
-  * [`default`](#tgpack.fields.FieldInfo.default)
-  * [`field`](#tgpack.fields.FieldInfo.field)
-  * [`has_default`](#tgpack.fields.FieldInfo.has_default)
   * [`name`](#tgpack.fields.FieldInfo.name)
+  * [`field`](#tgpack.fields.FieldInfo.field)
+  * [`default`](#tgpack.fields.FieldInfo.default)
+  * [`has_default`](#tgpack.fields.FieldInfo.has_default)
   * [`validators`](#tgpack.fields.FieldInfo.validators)
 * [`FieldSpec`](#tgpack.fields.FieldSpec)
   * [`default`](#tgpack.fields.FieldSpec.default)
@@ -82,14 +80,10 @@ score: UInt8 = field(ge=0, le=100, default=50)
   * [`validate`](#tgpack.fields.Maybe.validate)
   * [`write`](#tgpack.fields.Maybe.write)
 * [`RawBytes`](#tgpack.fields.RawBytes)
-  * [`max_size`](#tgpack.fields.RawBytes.max_size)
-  * [`min_size`](#tgpack.fields.RawBytes.min_size)
   * [`read`](#tgpack.fields.RawBytes.read)
   * [`validate`](#tgpack.fields.RawBytes.validate)
   * [`write`](#tgpack.fields.RawBytes.write)
 * [`Str`](#tgpack.fields.Str)
-  * [`max_size`](#tgpack.fields.Str.max_size)
-  * [`min_size`](#tgpack.fields.Str.min_size)
   * [`read`](#tgpack.fields.Str.read)
   * [`size_of`](#tgpack.fields.Str.size_of)
   * [`validate`](#tgpack.fields.Str.validate)
@@ -99,8 +93,6 @@ score: UInt8 = field(ge=0, le=100, default=50)
 * [`UInt64`](#tgpack.fields.UInt64)
 * [`UInt8`](#tgpack.fields.UInt8)
 * [`VarInt`](#tgpack.fields.VarInt)
-  * [`max_size`](#tgpack.fields.VarInt.max_size)
-  * [`min_size`](#tgpack.fields.VarInt.min_size)
   * [`read`](#tgpack.fields.VarInt.read)
   * [`size_of`](#tgpack.fields.VarInt.size_of)
   * [`validate`](#tgpack.fields.VarInt.validate)
@@ -170,14 +162,6 @@ Bases: [`Field`](#tgpack.fields.Field)
 Boolean field stored as a single byte (`0x00` / `0x01`).
 
 Accepts both `bool` and `int` types on input.
-
-<a id="tgpack.fields.Bool.max_size"></a>
-
-#### max_size *: int* *= 1*
-
-<a id="tgpack.fields.Bool.min_size"></a>
-
-#### min_size *: int* *= 1*
 
 <a id="tgpack.fields.Bool.read"></a>
 
@@ -258,9 +242,23 @@ Abstract base for all field types.
 Subclasses must implement [`validate()`](#tgpack.fields.Field.validate), [`write()`](#tgpack.fields.Field.write) and [`read()`](#tgpack.fields.Field.read). They
 should also set [`min_size`](#tgpack.fields.Field.min_size) and [`max_size`](#tgpack.fields.Field.max_size).
 
-* **Variables:**
-  * **min_size** (*int* *|* *float*) – Minimum number of bytes this field occupies.
-  * **max_size** (*int* *|* *float*) – Maximum number of bytes this field occupies.
+<a id="tgpack.fields.Field.min_size"></a>
+
+#### min_size
+
+Minimum number of bytes this field occupies.
+
+* **Type:**
+  int | float
+
+<a id="tgpack.fields.Field.max_size"></a>
+
+#### max_size
+
+Maximum number of bytes this field occupies.
+
+* **Type:**
+  int | float
 
 <a id="tgpack.fields.Field.fixed_size"></a>
 
@@ -272,14 +270,6 @@ Fixed byte size or `None` if variable-length.
   The fixed byte width, or `None` if variable-length.
 * **Return type:**
   int | None
-
-<a id="tgpack.fields.Field.max_size"></a>
-
-#### max_size *: int | float* *= 0*
-
-<a id="tgpack.fields.Field.min_size"></a>
-
-#### min_size *: int* *= 0*
 
 <a id="tgpack.fields.Field.read"></a>
 
@@ -341,22 +331,53 @@ Metadata for a single field within a schema.
   * **field** ([*Field*](#tgpack.fields.Field)) – The field type instance.
   * **default** (*Any* *,* *optional*) – Default value, or [`MISSING`](#tgpack.fields.MISSING).
   * **validators** (*list* *[**callable* *]* *,* *optional*) – Extra validators from [`field()`](#tgpack.fields.field).
-* **Variables:**
-  * **name** (*str*) – The field name.
-  * **field** ([*Field*](#tgpack.fields.Field)) – The field type instance.
-  * **default** (*Any*) – Default value or [`MISSING`](#tgpack.fields.MISSING).
-  * **has_default** (*bool*) – Whether a default value was provided.
-  * **validators** (*list* *[**callable* *]*) – Extra validators to run after type-level validation.
 
-<a id="tgpack.fields.FieldInfo.default"></a>
+<a id="tgpack.fields.FieldInfo.name"></a>
 
-#### default
+#### name
+
+The field name.
+
+* **Type:**
+  str
 
 <a id="tgpack.fields.FieldInfo.field"></a>
 
 #### field
 
+The field type instance.
+
+* **Type:**
+  [Field](#tgpack.fields.Field)
+
+<a id="tgpack.fields.FieldInfo.default"></a>
+
+#### default
+
+Default value or [`MISSING`](#tgpack.fields.MISSING).
+
+* **Type:**
+  Any
+
 <a id="tgpack.fields.FieldInfo.has_default"></a>
+
+#### has_default
+
+Whether a default value was provided.
+
+* **Type:**
+  bool
+
+<a id="tgpack.fields.FieldInfo.validators"></a>
+
+#### validators
+
+Extra validators to run after type-level validation.
+
+* **Type:**
+  list[callable]
+
+<a id="id0"></a>
 
 #### *property* has_default *: bool*
 
@@ -366,14 +387,6 @@ Whether this field has a default value.
   `True` if a default value was provided, `False` otherwise.
 * **Return type:**
   bool
-
-<a id="tgpack.fields.FieldInfo.name"></a>
-
-#### name
-
-<a id="tgpack.fields.FieldInfo.validators"></a>
-
-#### validators
 
 <a id="tgpack.fields.FieldSpec"></a>
 
@@ -389,17 +402,24 @@ to populate [`FieldInfo`](#tgpack.fields.FieldInfo).
 * **Parameters:**
   * **default** (*Any*) – Default value, or [`MISSING`](#tgpack.fields.MISSING).
   * **validators** (*list* *[**callable* *]*) – List of validator functions `(value) -> None`.
-* **Variables:**
-  * **default** (*Any*) – The default value.
-  * **validators** (*list* *[**callable* *]*) – Validator functions to run after field-level validation.
 
 <a id="tgpack.fields.FieldSpec.default"></a>
 
 #### default
 
+The default value.
+
+* **Type:**
+  Any
+
 <a id="tgpack.fields.FieldSpec.validators"></a>
 
 #### validators
+
+Validator functions to run after field-level validation.
+
+* **Type:**
+  list[callable]
 
 <a id="tgpack.fields.FixedBytes"></a>
 
@@ -613,14 +633,6 @@ Bases: [`Field`](#tgpack.fields.Field)
 
 Variable-length byte sequence with varint length prefix.
 
-<a id="tgpack.fields.RawBytes.max_size"></a>
-
-#### max_size *: int | float* *= inf*
-
-<a id="tgpack.fields.RawBytes.min_size"></a>
-
-#### min_size *: int* *= 1*
-
 <a id="tgpack.fields.RawBytes.read"></a>
 
 #### read(reader: [Reader](tgpack.buffer#tgpack.buffer.Reader)) → bytes
@@ -671,14 +683,6 @@ Use `Str[max_bytes]` to constrain the maximum encoded size.
 >>> tag: Str             # unlimited
 >>> short: Str[32]       # max 32 UTF-8 bytes
 ```
-
-<a id="tgpack.fields.Str.max_size"></a>
-
-#### max_size *: int | float* *= inf*
-
-<a id="tgpack.fields.Str.min_size"></a>
-
-#### min_size *: int* *= 1*
 
 <a id="tgpack.fields.Str.read"></a>
 
@@ -772,14 +776,6 @@ Bases: [`Field`](#tgpack.fields.Field)
 Variable-length unsigned integer (LEB128 encoding).
 
 Uses 1-5 bytes depending on magnitude.
-
-<a id="tgpack.fields.VarInt.max_size"></a>
-
-#### max_size *: int* *= 5*
-
-<a id="tgpack.fields.VarInt.min_size"></a>
-
-#### min_size *: int* *= 1*
 
 <a id="tgpack.fields.VarInt.read"></a>
 
