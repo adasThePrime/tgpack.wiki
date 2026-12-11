@@ -6,7 +6,7 @@
 
 Exceptions hierarchy for the tgpack library.
 
-All exceptions inherit from `TgPackError` so callers can catch everything with a
+All exceptions inherit from [`TgPackError`](#tgpack.exceptions.TgPackError) so callers can catch everything with a
 single `except TgPackError`.
 
 **Contents**
