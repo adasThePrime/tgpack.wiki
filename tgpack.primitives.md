@@ -67,7 +67,7 @@ Pack named boolean flags into a single byte.
 
 ### Examples
 
-```pycon
+```python
 >>> pack_bitflags(a=True, b=False, c=True)
 b'\x05'
 ```
@@ -211,7 +211,7 @@ Pack multiple values by calling their pack functions.
 
 ### Examples
 
-```pycon
+```python
 >>> data = pack_many(
 ...    (pack_uint8, 0x01),
 ...    (pack_uint16, 1000),
