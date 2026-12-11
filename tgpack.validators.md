@@ -28,7 +28,7 @@ Categories of direct validators:
 
 ### Examples
 
-```pycon
+```python
 >>> from tgpack import CallbackData, UInt8, Str, field
 >>> from tgpack import validators as V
 >>>
@@ -40,7 +40,7 @@ Categories of direct validators:
 
 IDN / Punycode normalization and parsing:
 
-```pycon
+```python
 >>> V.url.normalize("https://例え.example.com/パス/ページ")
 'https://xn--r8jz45g.example.com/%E3%83%91%E3%82%B9/%E3%83%9A%E3%83%BC%E3%82%B8'
 >>> V.ip_address.parse("10.0.0.1")
@@ -73,7 +73,6 @@ IPv4Address('10.0.0.1')
   * [`findall`](#tgpack.validators.RegexValidator.findall)
   * [`groupdict`](#tgpack.validators.RegexValidator.groupdict)
   * [`groups`](#tgpack.validators.RegexValidator.groups)
-  * [`pattern`](#tgpack.validators.RegexValidator.pattern)
   * [`sub`](#tgpack.validators.RegexValidator.sub)
   * [`test`](#tgpack.validators.RegexValidator.test)
 * [`SafePathValidator`](#tgpack.validators.SafePathValidator)
@@ -116,7 +115,7 @@ internationalized Unicode domains when *allow_idn* is `True`).
 
 As a validator:
 
-```pycon
+```python
 >>> from tgpack import validators as V
 >>> V.email("user@example.com")      # OK
 >>> V.email("user@例え.example.com") # OK
@@ -125,7 +124,7 @@ As a validator:
 
 Parsing and normalizing:
 
-```pycon
+```python
 >>> V.email.parse("user@example.com")
 {'local': 'user', 'domain': 'example.com', 'display_name': ''}
 >>> V.email.normalize("user@例え.example.com")
@@ -176,7 +175,7 @@ Validates a bare filename (no directory separators or traversal).
 
 ### Examples
 
-```pycon
+```python
 >>> V.filename("photo.jpg")     # OK
 >>> V.filename("sub/photo.jpg") # raises ValidationError
 >>> V.filename("..")            # raises ValidationError
@@ -211,7 +210,7 @@ Accepts only IPv4 addresses (dotted quad notation).
 
 ### Examples
 
-```pycon
+```python
 >>> V.ipv4("192.168.1.1")    # OK
 >>> V.ipv4("::1")            # raises ValidationError
 >>> V.ipv4.parse("10.0.0.1")
@@ -245,7 +244,7 @@ Accepts only IPv6 addresses.
 
 ### Examples
 
-```pycon
+```python
 >>> V.ipv6("::1")         # OK
 >>> V.ipv6("2001:db8::1") # OK
 >>> V.ipv6("192.168.1.1") # raises ValidationError
@@ -280,7 +279,7 @@ Accepts both IPv4 and IPv6 addresses. The [`parse()`](#tgpack.validators.IpAddre
 
 ### Examples
 
-```pycon
+```python
 >>> V.ip_address("192.168.1.1")    # OK (IPv4)
 >>> V.ip_address("::1")            # OK (IPv6)
 >>> V.ip_address.parse("10.0.0.1")
@@ -316,7 +315,7 @@ Unlike [`SafePathValidator`](#tgpack.validators.SafePathValidator), allows absol
 
 ### Examples
 
-```pycon
+```python
 >>> V.no_path_traversal("/var/log/app.log") # OK
 >>> V.no_path_traversal("../../etc/passwd") # raises ValidationError
 >>> V.no_path_traversal.parse("a/b.txt")
@@ -360,14 +359,14 @@ exposes methods to retrieve match results without raising.
 
 As a validator in `field()`:
 
-```pycon
+```python
 >>> class Code(CallbackData, prefix=1):
 ...     value: Str = field(check=V.regex(r'^[A-Z]{2,3}$'))
 ```
 
 As a standalone match utility:
 
-```pycon
+```python
 >>> rv = V.regex(r'(?P<prefix>[A-Z]+)(?P<num>\d+)')
 >>> rv.test("ABC123").group("prefix")
 'ABC'
@@ -393,7 +392,7 @@ Extract a single capture group from the match.
 
 ### Examples
 
-```pycon
+```python
 >>> rv = V.regex(r'(?P<code>[A-Z]+)(?P<num>\d+)')
 >>> rv.extract("AB42", group="num")
 '42'
@@ -427,7 +426,7 @@ Return named capture groups as a dictionary.
 
 ### Examples
 
-```pycon
+```python
 >>> rv = V.regex(r'(?P<code>[A-Z]+)(?P<num>\d+)')
 >>> rv.groupdict("AB42")
 {'code': 'AB', 'num': '42'}
@@ -448,15 +447,11 @@ Return all positional capture groups.
 
 ### Examples
 
-```pycon
+```python
 >>> rv = V.regex(r'([A-Z]+)(\d+)')
 >>> rv.groups("AB42")
 ('AB', '42')
 ```
-
-<a id="tgpack.validators.RegexValidator.pattern"></a>
-
-#### pattern
 
 <a id="tgpack.validators.RegexValidator.sub"></a>
 
@@ -496,7 +491,7 @@ Validates that path is safe (no traversal, no absolute, no null bytes).
 
 ### Examples
 
-```pycon
+```python
 >>> V.safe_path("images/photo.jpg") # OK
 >>> V.safe_path("../etc/passwd")    # raises ValidationError
 >>> V.safe_path.parse("a/b/c.txt")
@@ -535,7 +530,7 @@ internationalized Unicode domains when *allow_idn* is `True`), and port numbers.
 
 ### Examples
 
-```pycon
+```python
 >>> V.url("http://example.com/path?q=1") # OK
 >>> V.url("https://例え.example.com")    # OK
 >>> V.url("ftp://example.com")           # raises ValidationError
@@ -593,7 +588,7 @@ Create a validator that checks `low <= value <= high`.
 
 ### Examples
 
-```pycon
+```python
 >>> check = between(1, 100)
 >>> check(50)  # OK
 >>> check(200) # raises ValidationError
@@ -616,7 +611,7 @@ Wrap an arbitrary function as a validator.
 
 ### Examples
 
-```pycon
+```python
 >>> is_even = custom(lambda v: v % 2 == 0, "Must be even")
 >>> is_even(4) # OK
 >>> is_even(3) # raises ValidationError
@@ -641,7 +636,7 @@ To disallow non-ASCII local parts or domains, instantiate
 
 ### Examples
 
-```pycon
+```python
 >>> from tgpack import Str, field, validators as V
 >>> email_field : Str = field(check=V.email)
 >>> V.email("user@例え.example.com")
@@ -663,7 +658,7 @@ Rejects empty strings, null bytes (`\x00`), directory separators
 
 ### Examples
 
-```pycon
+```python
 >>> V.filename("report.pdf")
 >>> V.filename.parse("report.pdf").suffix
 '.pdf'
@@ -684,7 +679,7 @@ Accepts both IPv4 and IPv6 addresses.
 
 ### Examples
 
-```pycon
+```python
 >>> V.ip_address("192.168.1.1")
 >>> V.ip_address("::1")
 >>> V.ip_address.parse("10.0.0.1")
@@ -704,7 +699,7 @@ Accepts only IPv4 addresses (dotted quad notation).
 
 ### Examples
 
-```pycon
+```python
 >>> V.ipv4("192.168.1.1")
 >>> V.ipv4.parse("10.0.0.1")
 IPv4Address('10.0.0.1')
@@ -723,7 +718,7 @@ Accepts only IPv6 addresses.
 
 ### Examples
 
-```pycon
+```python
 >>> V.ipv6("::1")
 >>> V.ipv6.parse("2001:db8::1")
 IPv6Address('2001:db8::1')
@@ -745,7 +740,7 @@ Create a validator that checks the length of a value.
 
 ### Examples
 
-```pycon
+```python
 >>> check = length(min_len=2, max_len=10)
 >>> check("hi") # OK
 >>> check("x")  # raises ValidationError
@@ -766,7 +761,7 @@ Create a validator that checks a regex pattern.
 
 ### Examples
 
-```pycon
+```python
 >>> check = matches(r'^[A-Z]{2,3}$')
 >>> check("US")  # OK
 >>> check("usa") # raises ValidationError
@@ -787,7 +782,7 @@ allowing absolute paths (such as `/var/log/app.log` or `C:\\data\\file.txt`).
 
 ### Examples
 
-```pycon
+```python
 >>> V.no_path_traversal("/var/log/app.log") # OK
 >>> V.no_path_traversal.parse("a/b.txt")
 PurePosixPath('a/b.txt')
@@ -819,7 +814,7 @@ Create a validator that checks membership in *choices*.
 
 ### Examples
 
-```pycon
+```python
 >>> check = one_of("a", "b", "c")
 >>> check("a")  # OK
 >>> check("z")  # raises ValidationError
@@ -844,13 +839,13 @@ Create a [`RegexValidator`](#tgpack.validators.RegexValidator) instance.
 
 Use as a validator in [`field()`](tgpack.fields#tgpack.fields.field):
 
-```default
+```python
 code: Str = field(check=V.regex(r'^[A-Z]{2,3}$'))
 ```
 
 Or use standalone for match extraction:
 
-```default
+```python
 rv = V.regex(r'(?P<prefix>[A-Z]+)(?P<num>\d+)')
 rv.test("ABC123")         # re.Match object
 rv.extract("AB42", "num") # '42'
@@ -880,7 +875,7 @@ Accepts non-empty relative paths only; rejects `..` traversal (both
 
 ### Examples
 
-```pycon
+```python
 >>> V.safe_path("images/photo.jpg")
 >>> V.safe_path.parse("a/b/c.txt")
 PurePosixPath('a/b/c.txt')
@@ -906,7 +901,7 @@ To customize schemes or disallow non-ASCII hosts, instantiate
 
 ### Examples
 
-```pycon
+```python
 >>> V.url("https://例え.example.com")
 >>> V.url.normalize("https://例え.example.com/パス/ページ")
 'https://xn--r8jz45g.example.com/%E3%83%91%E3%82%B9/%E3%83%9A%E3%83%BC%E3%82%B8'
