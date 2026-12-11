@@ -66,7 +66,7 @@ Decode a URL-safe Base64 string (with or without padding).
 
 ### Examples
 
-```pycon
+```python
 >>> decode_base64('AQID')
 b'\x01\x02\x03'
 ```
@@ -86,7 +86,7 @@ Decode a hexadecimal string to bytes.
 
 ### Examples
 
-```pycon
+```python
 >>> decode_hex('dead')
 b'\xde\xad'
 ```
@@ -122,7 +122,7 @@ Encode bytes to URL-safe Base64 without padding.
 
 ### Examples
 
-```pycon
+```python
 >>> encode_base64(b"\x01\x02\x03")
 'AQID'
 ```
@@ -142,7 +142,7 @@ Encode bytes to lowercase hexadecimal.
 
 ### Examples
 
-```pycon
+```python
 >>> encode_hex(b"\xDE\xAD")
 'dead'
 ```
