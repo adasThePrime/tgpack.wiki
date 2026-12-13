@@ -11,6 +11,9 @@
 <details>
 <summary><a href="tgpack.encoding">tgpack.encoding</a></summary>
 
+* [`CALLBACK_DATA_MAX_BYTES`](tgpack.encoding#tgpack.encoding.CALLBACK_DATA_MAX_BYTES)
+* [`ENCODING_CAPACITIES`](tgpack.encoding#tgpack.encoding.ENCODING_CAPACITIES)
+* [`SUPPORTED_ENCODINGS`](tgpack.encoding#tgpack.encoding.SUPPORTED_ENCODINGS)
 * [`binary_capacity`](tgpack.encoding#tgpack.encoding.binary_capacity)
 * [`check_size`](tgpack.encoding#tgpack.encoding.check_size)
 * [`decode`](tgpack.encoding#tgpack.encoding.decode)
