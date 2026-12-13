@@ -11,13 +11,18 @@
 <details>
 <summary><a href="tgpack.encoding">tgpack.encoding</a></summary>
 
+* [`binary_capacity`](tgpack.encoding#tgpack.encoding.binary_capacity)
 * [`check_size`](tgpack.encoding#tgpack.encoding.check_size)
 * [`decode`](tgpack.encoding#tgpack.encoding.decode)
 * [`decode_base64`](tgpack.encoding#tgpack.encoding.decode_base64)
+* [`decode_base85`](tgpack.encoding#tgpack.encoding.decode_base85)
 * [`decode_hex`](tgpack.encoding#tgpack.encoding.decode_hex)
 * [`encode`](tgpack.encoding#tgpack.encoding.encode)
 * [`encode_base64`](tgpack.encoding#tgpack.encoding.encode_base64)
+* [`encode_base85`](tgpack.encoding#tgpack.encoding.encode_base85)
 * [`encode_hex`](tgpack.encoding#tgpack.encoding.encode_hex)
+* [`get_default_encoding`](tgpack.encoding#tgpack.encoding.get_default_encoding)
+* [`set_default_encoding`](tgpack.encoding#tgpack.encoding.set_default_encoding)
 
 </details>
 
@@ -38,6 +43,8 @@
 <summary><a href="tgpack.fields">tgpack.fields</a></summary>
 
 * [`BitFlags`](tgpack.fields#tgpack.fields.BitFlags)
+* [`BitStruct`](tgpack.fields#tgpack.fields.BitStruct)
+* [`Bits`](tgpack.fields#tgpack.fields.Bits)
 * [`Bool`](tgpack.fields#tgpack.fields.Bool)
 * [`Enum16`](tgpack.fields#tgpack.fields.Enum16)
 * [`Enum8`](tgpack.fields#tgpack.fields.Enum8)
@@ -55,11 +62,14 @@
 * [`MISSING`](tgpack.fields#tgpack.fields.MISSING)
 * [`Maybe`](tgpack.fields#tgpack.fields.Maybe)
 * [`RawBytes`](tgpack.fields#tgpack.fields.RawBytes)
+* [`SVarInt`](tgpack.fields#tgpack.fields.SVarInt)
 * [`Str`](tgpack.fields#tgpack.fields.Str)
+* [`Timestamp32`](tgpack.fields#tgpack.fields.Timestamp32)
 * [`UInt16`](tgpack.fields#tgpack.fields.UInt16)
 * [`UInt32`](tgpack.fields#tgpack.fields.UInt32)
 * [`UInt64`](tgpack.fields#tgpack.fields.UInt64)
 * [`UInt8`](tgpack.fields#tgpack.fields.UInt8)
+* [`UUID`](tgpack.fields#tgpack.fields.UUID)
 * [`VarInt`](tgpack.fields#tgpack.fields.VarInt)
 * [`custom_type`](tgpack.fields#tgpack.fields.custom_type)
 * [`field`](tgpack.fields#tgpack.fields.field)
@@ -70,6 +80,8 @@
 <summary><a href="tgpack.primitives">tgpack.primitives</a></summary>
 
 * [`pack_bitflags`](tgpack.primitives#tgpack.primitives.pack_bitflags)
+* [`pack_bits`](tgpack.primitives#tgpack.primitives.pack_bits)
+* [`pack_bitstruct`](tgpack.primitives#tgpack.primitives.pack_bitstruct)
 * [`pack_bool`](tgpack.primitives#tgpack.primitives.pack_bool)
 * [`pack_fixed_bytes`](tgpack.primitives#tgpack.primitives.pack_fixed_bytes)
 * [`pack_fixed_string`](tgpack.primitives#tgpack.primitives.pack_fixed_string)
@@ -82,12 +94,17 @@
 * [`pack_many`](tgpack.primitives#tgpack.primitives.pack_many)
 * [`pack_raw_bytes`](tgpack.primitives#tgpack.primitives.pack_raw_bytes)
 * [`pack_string`](tgpack.primitives#tgpack.primitives.pack_string)
+* [`pack_svarint`](tgpack.primitives#tgpack.primitives.pack_svarint)
+* [`pack_timestamp32`](tgpack.primitives#tgpack.primitives.pack_timestamp32)
 * [`pack_uint16`](tgpack.primitives#tgpack.primitives.pack_uint16)
 * [`pack_uint32`](tgpack.primitives#tgpack.primitives.pack_uint32)
 * [`pack_uint64`](tgpack.primitives#tgpack.primitives.pack_uint64)
 * [`pack_uint8`](tgpack.primitives#tgpack.primitives.pack_uint8)
+* [`pack_uuid`](tgpack.primitives#tgpack.primitives.pack_uuid)
 * [`pack_varint`](tgpack.primitives#tgpack.primitives.pack_varint)
 * [`unpack_bitflags`](tgpack.primitives#tgpack.primitives.unpack_bitflags)
+* [`unpack_bits`](tgpack.primitives#tgpack.primitives.unpack_bits)
+* [`unpack_bitstruct`](tgpack.primitives#tgpack.primitives.unpack_bitstruct)
 * [`unpack_bool`](tgpack.primitives#tgpack.primitives.unpack_bool)
 * [`unpack_fixed_bytes`](tgpack.primitives#tgpack.primitives.unpack_fixed_bytes)
 * [`unpack_fixed_string`](tgpack.primitives#tgpack.primitives.unpack_fixed_string)
@@ -99,10 +116,13 @@
 * [`unpack_int8`](tgpack.primitives#tgpack.primitives.unpack_int8)
 * [`unpack_raw_bytes`](tgpack.primitives#tgpack.primitives.unpack_raw_bytes)
 * [`unpack_string`](tgpack.primitives#tgpack.primitives.unpack_string)
+* [`unpack_svarint`](tgpack.primitives#tgpack.primitives.unpack_svarint)
+* [`unpack_timestamp32`](tgpack.primitives#tgpack.primitives.unpack_timestamp32)
 * [`unpack_uint16`](tgpack.primitives#tgpack.primitives.unpack_uint16)
 * [`unpack_uint32`](tgpack.primitives#tgpack.primitives.unpack_uint32)
 * [`unpack_uint64`](tgpack.primitives#tgpack.primitives.unpack_uint64)
 * [`unpack_uint8`](tgpack.primitives#tgpack.primitives.unpack_uint8)
+* [`unpack_uuid`](tgpack.primitives#tgpack.primitives.unpack_uuid)
 * [`unpack_varint`](tgpack.primitives#tgpack.primitives.unpack_varint)
 
 </details>
