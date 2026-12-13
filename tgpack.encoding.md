@@ -7,19 +7,49 @@
 String encoding/decoding utilities for converting binary data to Telegram-safe
 callback data.
 
-Telegram `callback_data` is limited to 64 **bytes** of UTF-8. URL-safe Base64
-(without padding) is the default encoding because it achieves ~75% efficiency
-(48 usable binary bytes).
+Telegram `callback_data` is limited to 64 **bytes** of UTF-8. Supported
+encodings (`SUPPORTED_ENCODINGS`):
+
+- `"base64"` (default): URL-safe Base64 without padding (~75% efficiency, 48 raw bytes).
+- `"base85"`: RFC 1924 Base85 (~80% efficiency, 51 raw bytes).
+- `"hex"`: Lowercase hexadecimal (50% efficiency, 32 raw bytes).
+
+Use [`set_default_encoding()`](#tgpack.encoding.set_default_encoding) / [`get_default_encoding()`](#tgpack.encoding.get_default_encoding) to configure the
+global default encoding, and [`binary_capacity()`](#tgpack.encoding.binary_capacity) to query the raw-byte
+budget for an encoding.
 
 **Contents**
 
+* [`binary_capacity`](#tgpack.encoding.binary_capacity)
 * [`check_size`](#tgpack.encoding.check_size)
 * [`decode`](#tgpack.encoding.decode)
 * [`decode_base64`](#tgpack.encoding.decode_base64)
+* [`decode_base85`](#tgpack.encoding.decode_base85)
 * [`decode_hex`](#tgpack.encoding.decode_hex)
 * [`encode`](#tgpack.encoding.encode)
 * [`encode_base64`](#tgpack.encoding.encode_base64)
+* [`encode_base85`](#tgpack.encoding.encode_base85)
 * [`encode_hex`](#tgpack.encoding.encode_hex)
+* [`get_default_encoding`](#tgpack.encoding.get_default_encoding)
+* [`set_default_encoding`](#tgpack.encoding.set_default_encoding)
+
+<a id="tgpack.encoding.binary_capacity"></a>
+
+### tgpack.encoding.binary_capacity(encoding: str | None = None) → int
+
+Return the maximum raw binary byte count that fits in Telegram’s 64-byte
+`callback_data` limit for *encoding*.
+
+* **Parameters:**
+  **encoding** (*str* *,* *optional*) – One of `SUPPORTED_ENCODINGS`. Defaults to
+  [`get_default_encoding()`](#tgpack.encoding.get_default_encoding).
+* **Returns:**
+  Maximum raw byte capacity (`48` for base64, `51` for base85,
+  `32` for hex).
+* **Return type:**
+  int
+* **Raises:**
+  **ValueError** – If *encoding* is not recognized.
 
 <a id="tgpack.encoding.check_size"></a>
 
@@ -37,13 +67,13 @@ Check if an encoded string fits within the Telegram byte limit (1-64).
 
 <a id="tgpack.encoding.decode"></a>
 
-### tgpack.encoding.decode(text: str, encoding: str = 'base64') → bytes
+### tgpack.encoding.decode(text: str, encoding: str | None = None) → bytes
 
 Decode a string back to binary data.
 
 * **Parameters:**
   * **text** (*str*) – Encoded string.
-  * **encoding** (*str optional*) – `"base64"` (default) or `"hex"`.
+  * **encoding** (*str* *,* *optional*) – One of `SUPPORTED_ENCODINGS`.
 * **Returns:**
   Original binary data.
 * **Return type:**
@@ -71,6 +101,19 @@ Decode a URL-safe Base64 string (with or without padding).
 b'\x01\x02\x03'
 ```
 
+<a id="tgpack.encoding.decode_base85"></a>
+
+### tgpack.encoding.decode_base85(text: str) → bytes
+
+Decode a Base85 string to bytes.
+
+* **Parameters:**
+  **text** (*str*) – Base85-encoded string.
+* **Returns:**
+  Original binary data.
+* **Return type:**
+  bytes
+
 <a id="tgpack.encoding.decode_hex"></a>
 
 ### tgpack.encoding.decode_hex(text: str) → bytes
@@ -93,13 +136,14 @@ b'\xde\xad'
 
 <a id="tgpack.encoding.encode"></a>
 
-### tgpack.encoding.encode(data: bytes, encoding: str = 'base64') → str
+### tgpack.encoding.encode(data: bytes, encoding: str | None = None) → str
 
 Encode binary data using the specified encoding.
 
 * **Parameters:**
   * **data** (*bytes*) – Raw binary data.
-  * **encoding** (*str* *,* *optional*) – `"base64"` (default) or `"hex"`.
+  * **encoding** (*str* *,* *optional*) – One of `SUPPORTED_ENCODINGS`. Defaults to
+    [`get_default_encoding()`](#tgpack.encoding.get_default_encoding).
 * **Returns:**
   Encoded string.
 * **Return type:**
@@ -127,6 +171,21 @@ Encode bytes to URL-safe Base64 without padding.
 'AQID'
 ```
 
+<a id="tgpack.encoding.encode_base85"></a>
+
+### tgpack.encoding.encode_base85(data: bytes) → str
+
+Encode bytes to RFC 1924 / git-style Base85.
+
+Achieves ~80% efficiency (up to 51 raw bytes in Telegram’s 64-byte limit).
+
+* **Parameters:**
+  **data** (*bytes*) – Raw binary data.
+* **Returns:**
+  ASCII Base85 string.
+* **Return type:**
+  str
+
 <a id="tgpack.encoding.encode_hex"></a>
 
 ### tgpack.encoding.encode_hex(data: bytes) → str
@@ -146,3 +205,26 @@ Encode bytes to lowercase hexadecimal.
 >>> encode_hex(b"\xDE\xAD")
 'dead'
 ```
+
+<a id="tgpack.encoding.get_default_encoding"></a>
+
+### tgpack.encoding.get_default_encoding() → str
+
+Return the current global default encoding.
+
+* **Returns:**
+  One of `SUPPORTED_ENCODINGS`.
+* **Return type:**
+  str
+
+<a id="tgpack.encoding.set_default_encoding"></a>
+
+### tgpack.encoding.set_default_encoding(encoding: str) → None
+
+Set the global default encoding used by `pack()`, `unpack()`, `fits()`,
+`encode()`, `decode()`, and [`CallbackRouter`](tgpack.registry#tgpack.registry.CallbackRouter).
+
+* **Parameters:**
+  **encoding** (*str*) – One of `SUPPORTED_ENCODINGS`.
+* **Raises:**
+  **ValueError** – If *encoding* is not recognized.
