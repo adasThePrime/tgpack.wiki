@@ -18,6 +18,24 @@ Use [`set_default_encoding()`](#tgpack.encoding.set_default_encoding) / [`get_de
 global default encoding, and [`binary_capacity()`](#tgpack.encoding.binary_capacity) to query the raw-byte
 budget for an encoding.
 
+**Contents**
+
+* [`CALLBACK_DATA_MAX_BYTES`](#tgpack.encoding.CALLBACK_DATA_MAX_BYTES)
+* [`ENCODING_CAPACITIES`](#tgpack.encoding.ENCODING_CAPACITIES)
+* [`SUPPORTED_ENCODINGS`](#tgpack.encoding.SUPPORTED_ENCODINGS)
+* [`binary_capacity`](#tgpack.encoding.binary_capacity)
+* [`check_size`](#tgpack.encoding.check_size)
+* [`decode`](#tgpack.encoding.decode)
+* [`decode_base64`](#tgpack.encoding.decode_base64)
+* [`decode_base85`](#tgpack.encoding.decode_base85)
+* [`decode_hex`](#tgpack.encoding.decode_hex)
+* [`encode`](#tgpack.encoding.encode)
+* [`encode_base64`](#tgpack.encoding.encode_base64)
+* [`encode_base85`](#tgpack.encoding.encode_base85)
+* [`encode_hex`](#tgpack.encoding.encode_hex)
+* [`get_default_encoding`](#tgpack.encoding.get_default_encoding)
+* [`set_default_encoding`](#tgpack.encoding.set_default_encoding)
+
 <a id="tgpack.encoding.CALLBACK_DATA_MAX_BYTES"></a>
 
 ### tgpack.encoding.CALLBACK_DATA_MAX_BYTES *: int* *= 64*
@@ -99,7 +117,7 @@ Decode a URL-safe Base64 string (with or without padding).
 
 ### Examples
 
-```pycon
+```python
 >>> decode_base64('AQID')
 b'\x01\x02\x03'
 ```
@@ -132,7 +150,7 @@ Decode a hexadecimal string to bytes.
 
 ### Examples
 
-```pycon
+```python
 >>> decode_hex('dead')
 b'\xde\xad'
 ```
@@ -169,7 +187,7 @@ Encode bytes to URL-safe Base64 without padding.
 
 ### Examples
 
-```pycon
+```python
 >>> encode_base64(b"\x01\x02\x03")
 'AQID'
 ```
@@ -204,7 +222,7 @@ Encode bytes to lowercase hexadecimal.
 
 ### Examples
 
-```pycon
+```python
 >>> encode_hex(b"\xDE\xAD")
 'dead'
 ```
