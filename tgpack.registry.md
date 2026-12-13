@@ -105,7 +105,7 @@ Read-only copy of the prefix -> schema mapping.
 
 <a id="tgpack.registry.CallbackRouter.try_unpack"></a>
 
-#### try_unpack(data: str | bytes | bytearray | memoryview, , encoding: str = 'base64') → [CallbackData](tgpack.schema#tgpack.schema.CallbackData) | None
+#### try_unpack(data: str | bytes | bytearray | memoryview, , encoding: str | None = None) → [CallbackData](tgpack.schema#tgpack.schema.CallbackData) | None
 
 Try to unpack, returning `None` on any error.
 
@@ -113,7 +113,7 @@ Accepts both encoded strings and raw `bytes`.
 
 * **Parameters:**
   * **data** (*str* *|* *bytes* *|* *bytearray* *|* *memoryview*) – Encoded callback data string **or** raw packed bytes.
-  * **encoding** (*str* *,* *optional*) – `"base64"` (default) or `"hex"`. Only used when
+  * **encoding** (*str* *,* *optional*) – One of `SUPPORTED_ENCODINGS`. Only used when
     *data* is a `str`.
 * **Returns:**
   The unpacked instance, or `None` on failure.
@@ -135,7 +135,7 @@ Try to unpack raw bytes, returning `None` on any error.
 
 <a id="tgpack.registry.CallbackRouter.unpack"></a>
 
-#### unpack(data: str | bytes | bytearray | memoryview, , encoding: str = 'base64') → [CallbackData](tgpack.schema#tgpack.schema.CallbackData)
+#### unpack(data: str | bytes | bytearray | memoryview, , encoding: str | None = None) → [CallbackData](tgpack.schema#tgpack.schema.CallbackData)
 
 Decode and route callback data to the correct schema.
 
@@ -144,8 +144,8 @@ treated as raw packed data and the **encoding** parameter is ignored.
 
 * **Parameters:**
   * **data** (*str* *|* *bytes* *|* *bytearray* *|* *memoryview*) – Encoded callback data string **or** raw packed bytes.
-  * **encoding** (*str* *,* *optional*) – `"base64"` (default) or `"hex"`. Only used when
-    *data* is a `str`.
+  * **encoding** (*str* *,* *optional*) – One of `SUPPORTED_ENCODINGS`. Only used when *data*
+    is a `str`.
 * **Returns:**
   An instance of the matching schema class.
 * **Return type:**
