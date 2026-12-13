@@ -108,7 +108,7 @@ Check if worst-case size fits Telegram’s callback-data limit.
 
 * **Parameters:**
   **encoding** (*str* *,* *optional*) – Encoding to check against. One of
-  `SUPPORTED_ENCODINGS`.
+  [`SUPPORTED_ENCODINGS`](tgpack.encoding#tgpack.encoding.SUPPORTED_ENCODINGS).
 * **Returns:**
   `True` if the schema always fits.
 * **Return type:**
@@ -169,7 +169,7 @@ Pack the callback data into a compact string.
 
 * **Parameters:**
   * **encoding** (*str* *,* *optional*) – Encoding to use for the packed data. One of
-    `SUPPORTED_ENCODINGS`.
+    [`SUPPORTED_ENCODINGS`](tgpack.encoding#tgpack.encoding.SUPPORTED_ENCODINGS).
   * **validate_size** (*bool* *,* *optional*) – Raise [`SizeLimitError`](tgpack.exceptions#tgpack.exceptions.SizeLimitError) if the result exceeds
     Telegram’s 64-byte limit (default: `True`).
 * **Returns:**
@@ -215,7 +215,7 @@ treated as raw packed data and the *encoding* parameter is ignored.
 * **Parameters:**
   * **data** (*str* *|* *bytes* *|* *bytearray* *|* *memoryview*) – The packed callback data to unpack.
   * **encoding** (*str* *,* *optional*) – Encoding of the packed data if *data* is a string. One of
-    `SUPPORTED_ENCODINGS`.
+    [`SUPPORTED_ENCODINGS`](tgpack.encoding#tgpack.encoding.SUPPORTED_ENCODINGS).
 * **Returns:**
   An instance of this schema class.
 * **Return type:**
