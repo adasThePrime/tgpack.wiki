@@ -113,7 +113,7 @@ Accepts both encoded strings and raw `bytes`.
 
 * **Parameters:**
   * **data** (*str* *|* *bytes* *|* *bytearray* *|* *memoryview*) – Encoded callback data string **or** raw packed bytes.
-  * **encoding** (*str* *,* *optional*) – One of `SUPPORTED_ENCODINGS`. Only used when
+  * **encoding** (*str* *,* *optional*) – One of [`SUPPORTED_ENCODINGS`](tgpack.encoding#tgpack.encoding.SUPPORTED_ENCODINGS). Only used when
     *data* is a `str`.
 * **Returns:**
   The unpacked instance, or `None` on failure.
@@ -144,7 +144,7 @@ treated as raw packed data and the **encoding** parameter is ignored.
 
 * **Parameters:**
   * **data** (*str* *|* *bytes* *|* *bytearray* *|* *memoryview*) – Encoded callback data string **or** raw packed bytes.
-  * **encoding** (*str* *,* *optional*) – One of `SUPPORTED_ENCODINGS`. Only used when *data*
+  * **encoding** (*str* *,* *optional*) – One of [`SUPPORTED_ENCODINGS`](tgpack.encoding#tgpack.encoding.SUPPORTED_ENCODINGS). Only used when *data*
     is a `str`.
 * **Returns:**
   An instance of the matching schema class.
