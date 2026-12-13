@@ -102,12 +102,13 @@ Print a human-readable description of the schema and its fields to stdout.
 
 <a id="tgpack.schema.CallbackData.fits"></a>
 
-#### *classmethod* fits(encoding: str = 'base64') → bool
+#### *classmethod* fits(encoding: str | None = None) → bool
 
 Check if worst-case size fits Telegram’s callback-data limit.
 
 * **Parameters:**
-  **encoding** (*str* *,* *optional*) – Encoding to check against. Options are `'base64'` (default) or `'hex'`.
+  **encoding** (*str* *,* *optional*) – Encoding to check against. One of
+  `SUPPORTED_ENCODINGS`.
 * **Returns:**
   `True` if the schema always fits.
 * **Return type:**
@@ -162,13 +163,13 @@ Minimum packed size in bytes.
 
 <a id="tgpack.schema.CallbackData.pack"></a>
 
-#### pack(, encoding: str = 'base64', validate_size: bool = True) → str
+#### pack(, encoding: str | None = None, validate_size: bool = True) → str
 
 Pack the callback data into a compact string.
 
 * **Parameters:**
-  * **encoding** (*str* *,* *optional*) – Encoding to use for the packed data. Options are `'base64'` (default) or
-    `'hex'`.
+  * **encoding** (*str* *,* *optional*) – Encoding to use for the packed data. One of
+    `SUPPORTED_ENCODINGS`.
   * **validate_size** (*bool* *,* *optional*) – Raise [`SizeLimitError`](tgpack.exceptions#tgpack.exceptions.SizeLimitError) if the result exceeds
     Telegram’s 64-byte limit (default: `True`).
 * **Returns:**
@@ -204,7 +205,7 @@ Enum values are converted to their integer representation.
 
 <a id="tgpack.schema.CallbackData.unpack"></a>
 
-#### *classmethod* unpack(data: str | bytes | bytearray | memoryview, , encoding: str = 'base64') → \_T
+#### *classmethod* unpack(data: str | bytes | bytearray | memoryview, , encoding: str | None = None) → \_T
 
 Unpack callback data from a string or bytes.
 
@@ -213,8 +214,8 @@ treated as raw packed data and the *encoding* parameter is ignored.
 
 * **Parameters:**
   * **data** (*str* *|* *bytes* *|* *bytearray* *|* *memoryview*) – The packed callback data to unpack.
-  * **encoding** (*str* *,* *optional*) – Encoding of the packed data if *data* is a string. Options are `'base64'`
-    (default) or `'hex'`.
+  * **encoding** (*str* *,* *optional*) – Encoding of the packed data if *data* is a string. One of
+    `SUPPORTED_ENCODINGS`.
 * **Returns:**
   An instance of this schema class.
 * **Return type:**
