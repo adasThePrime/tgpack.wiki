@@ -15,6 +15,8 @@ sequentially over a byte buffer.
 **Contents**
 
 * [`pack_bitflags`](#tgpack.primitives.pack_bitflags)
+* [`pack_bits`](#tgpack.primitives.pack_bits)
+* [`pack_bitstruct`](#tgpack.primitives.pack_bitstruct)
 * [`pack_bool`](#tgpack.primitives.pack_bool)
 * [`pack_fixed_bytes`](#tgpack.primitives.pack_fixed_bytes)
 * [`pack_fixed_string`](#tgpack.primitives.pack_fixed_string)
@@ -27,12 +29,17 @@ sequentially over a byte buffer.
 * [`pack_many`](#tgpack.primitives.pack_many)
 * [`pack_raw_bytes`](#tgpack.primitives.pack_raw_bytes)
 * [`pack_string`](#tgpack.primitives.pack_string)
+* [`pack_svarint`](#tgpack.primitives.pack_svarint)
+* [`pack_timestamp32`](#tgpack.primitives.pack_timestamp32)
 * [`pack_uint16`](#tgpack.primitives.pack_uint16)
 * [`pack_uint32`](#tgpack.primitives.pack_uint32)
 * [`pack_uint64`](#tgpack.primitives.pack_uint64)
 * [`pack_uint8`](#tgpack.primitives.pack_uint8)
+* [`pack_uuid`](#tgpack.primitives.pack_uuid)
 * [`pack_varint`](#tgpack.primitives.pack_varint)
 * [`unpack_bitflags`](#tgpack.primitives.unpack_bitflags)
+* [`unpack_bits`](#tgpack.primitives.unpack_bits)
+* [`unpack_bitstruct`](#tgpack.primitives.unpack_bitstruct)
 * [`unpack_bool`](#tgpack.primitives.unpack_bool)
 * [`unpack_fixed_bytes`](#tgpack.primitives.unpack_fixed_bytes)
 * [`unpack_fixed_string`](#tgpack.primitives.unpack_fixed_string)
@@ -44,10 +51,13 @@ sequentially over a byte buffer.
 * [`unpack_int8`](#tgpack.primitives.unpack_int8)
 * [`unpack_raw_bytes`](#tgpack.primitives.unpack_raw_bytes)
 * [`unpack_string`](#tgpack.primitives.unpack_string)
+* [`unpack_svarint`](#tgpack.primitives.unpack_svarint)
+* [`unpack_timestamp32`](#tgpack.primitives.unpack_timestamp32)
 * [`unpack_uint16`](#tgpack.primitives.unpack_uint16)
 * [`unpack_uint32`](#tgpack.primitives.unpack_uint32)
 * [`unpack_uint64`](#tgpack.primitives.unpack_uint64)
 * [`unpack_uint8`](#tgpack.primitives.unpack_uint8)
+* [`unpack_uuid`](#tgpack.primitives.unpack_uuid)
 * [`unpack_varint`](#tgpack.primitives.unpack_varint)
 
 <a id="tgpack.primitives.pack_bitflags"></a>
@@ -72,6 +82,44 @@ Pack named boolean flags into a single byte.
 b'\x05'
 ```
 
+<a id="tgpack.primitives.pack_bits"></a>
+
+### tgpack.primitives.pack_bits(value: int, width: int) → bytes
+
+Pack an unsigned N-bit integer into `ceil(width / 8)` big-endian bytes.
+
+* **Parameters:**
+  * **value** (*int*) – Unsigned integer in range 0 to 2\*\*width - 1.
+  * **width** (*int*) – Bit width between 1 and 64 (inclusive).
+* **Returns:**
+  Big-endian packed bytes.
+* **Return type:**
+  bytes
+* **Raises:**
+  * **TypeError** – If *width* is not an `int`.
+  * **ValueError** – If *width* is outside range 1 to 64, or *value* is not an `int` or is out of
+        range for *width*.
+
+<a id="tgpack.primitives.pack_bitstruct"></a>
+
+### tgpack.primitives.pack_bitstruct(values: dict[str, int], layout: list[tuple[str, int]] | tuple[tuple[str, int], ...]) → bytes
+
+Pack named unsigned bit-fields LSB-first into `ceil(total_bits / 8)` bytes.
+
+Omitted fields default to 0.
+
+* **Parameters:**
+  * **values** (*dict* *[**str* *,* *int* *]*) – Mapping of field name to unsigned integer (`bool` accepted for 1-bit fields).
+  * **layout** (*list* *[**tuple* *[**str* *,* *int* *]* *]*  *|* *tuple* *[**tuple* *[**str* *,* *int* *]* *,*  *...* *]*) – Sequence of `(name, bit_width)` pairs (widths in range 1 to 32).
+* **Returns:**
+  Little-endian packed bytes.
+* **Return type:**
+  bytes
+* **Raises:**
+  * **TypeError** – If *layout* or *values* has invalid types.
+  * **ValueError** – If *layout* has duplicates or out-of-range widths, or *values* contains unknown
+        keys or out-of-range values.
+
 <a id="tgpack.primitives.pack_bool"></a>
 
 ### tgpack.primitives.pack_bool(value: bool) → bytes
@@ -84,6 +132,8 @@ Pack a boolean as a single byte (0x00 for False, 0x01 for True).
   1-byte representation.
 * **Return type:**
   bytes
+* **Raises:**
+  **TypeError** – If *value* is not a `bool`.
 
 <a id="tgpack.primitives.pack_fixed_bytes"></a>
 
@@ -99,7 +149,8 @@ Pack bytes into exactly *size* bytes (zero-padded).
 * **Return type:**
   bytes
 * **Raises:**
-  **ValueError** – If *value* exceeds *size* bytes.
+  * **TypeError** – If *value* is not `bytes`, `bytearray`, or `memoryview`.
+  * **ValueError** – If *value* exceeds *size* bytes.
 
 <a id="tgpack.primitives.pack_fixed_string"></a>
 
@@ -231,6 +282,8 @@ Pack raw bytes with a varint length prefix.
   Varint-prefixed bytes.
 * **Return type:**
   bytes
+* **Raises:**
+  **TypeError** – If *value* is not `bytes`, `bytearray`, or `memoryview`.
 
 <a id="tgpack.primitives.pack_string"></a>
 
@@ -244,6 +297,37 @@ Pack a UTF-8 string with a varint length prefix.
   Varint-prefixed UTF-8 bytes.
 * **Return type:**
   bytes
+
+<a id="tgpack.primitives.pack_svarint"></a>
+
+### tgpack.primitives.pack_svarint(value: int) → bytes
+
+Pack a 32-bit integer using ZigZag + LEB128 encoding.
+
+* **Parameters:**
+  **value** (*int*) – Signed integer in range -2,147,483,648 to 2,147,483,647.
+* **Returns:**
+  Encoded bytes (1-5 bytes).
+* **Return type:**
+  bytes
+* **Raises:**
+  **ValueError** – If *value* is a `bool`, not an `int`, or outside 32-bit signed range.
+
+<a id="tgpack.primitives.pack_timestamp32"></a>
+
+### tgpack.primitives.pack_timestamp32(value: datetime) → bytes
+
+Pack a timezone-aware `datetime.datetime` as a 4-byte unsigned UTC epoch.
+
+* **Parameters:**
+  **value** (*datetime.datetime*) – Timezone-aware datetime whose epoch falls in range 0 to 4,294,967,295.
+* **Returns:**
+  4 big-endian bytes.
+* **Return type:**
+  bytes
+* **Raises:**
+  * **TypeError** – If *value* is not a `datetime.datetime`.
+  * **ValueError** – If *value* is naive or its epoch falls outside range 0 to 4,294,967,295.
 
 <a id="tgpack.primitives.pack_uint16"></a>
 
@@ -297,6 +381,21 @@ Pack an unsigned 8-bit integer.
 * **Return type:**
   bytes
 
+<a id="tgpack.primitives.pack_uuid"></a>
+
+### tgpack.primitives.pack_uuid(value: UUID) → bytes
+
+Pack a `uuid.UUID` into 16 raw bytes.
+
+* **Parameters:**
+  **value** (*uuid.UUID*) – UUID instance to pack.
+* **Returns:**
+  16 raw bytes.
+* **Return type:**
+  bytes
+* **Raises:**
+  **TypeError** – If *value* is not a `uuid.UUID`.
+
 <a id="tgpack.primitives.pack_varint"></a>
 
 ### tgpack.primitives.pack_varint(value: int) → bytes
@@ -330,8 +429,46 @@ Unpack a bitmask byte into named boolean flags.
 * **Return type:**
   tuple[dict[str, bool], int]
 * **Raises:**
-  **ValueError** – If *names* has more than 8 items, contains duplicates, or the
-      buffer is truncated.
+  **ValueError** – If *names* has more than 8 items, contains duplicates, or unused high bits are
+      non-zero.
+
+<a id="tgpack.primitives.unpack_bits"></a>
+
+### tgpack.primitives.unpack_bits(data: bytes | bytearray | memoryview, width: int, offset: int = 0) → tuple[int, int]
+
+Unpack an unsigned N-bit integer from *data* at *offset*.
+
+* **Parameters:**
+  * **data** (*bytes* *|* *bytearray* *|* *memoryview*) – Source buffer.
+  * **width** (*int*) – Bit width between 1 and 64 (inclusive).
+  * **offset** (*int* *,* *optional*) – Starting byte offset (default `0`).
+* **Returns:**
+  `(value, new_offset)`.
+* **Return type:**
+  tuple[int, int]
+* **Raises:**
+  * **TypeError** – If *width* is not an `int`.
+  * **ValueError** – If *width* is outside range 1 to 64, data is truncated, or decoded value
+        exceeds 2\*\*width - 1.
+
+<a id="tgpack.primitives.unpack_bitstruct"></a>
+
+### tgpack.primitives.unpack_bitstruct(data: bytes | bytearray | memoryview, layout: list[tuple[str, int]] | tuple[tuple[str, int], ...], offset: int = 0) → tuple[dict[str, int], int]
+
+Unpack named bit-fields from *data* at *offset*.
+
+* **Parameters:**
+  * **data** (*bytes* *|* *bytearray* *|* *memoryview*) – Source buffer.
+  * **layout** (*list* *[**tuple* *[**str* *,* *int* *]* *]*  *|* *tuple* *[**tuple* *[**str* *,* *int* *]* *,*  *...* *]*) – Sequence of `(name, bit_width)` pairs (widths in range 1 to 32).
+  * **offset** (*int* *,* *optional*) – Starting byte offset (default `0`).
+* **Returns:**
+  `(values_dict, new_offset)`.
+* **Return type:**
+  tuple[dict[str, int], int]
+* **Raises:**
+  * **TypeError** – If *layout* has invalid types.
+  * **ValueError** – If *layout* is invalid, data is truncated, or unused high padding bits
+        are non-zero.
 
 <a id="tgpack.primitives.unpack_bool"></a>
 
@@ -346,6 +483,9 @@ Unpack a boolean from a single byte.
   `(value, new_offset)`.
 * **Return type:**
   tuple[bool, int]
+* **Raises:**
+  **ValueError** – If *offset* is negative, data is truncated, or the byte is not `0x00`
+      or `0x01`.
 
 <a id="tgpack.primitives.unpack_fixed_bytes"></a>
 
@@ -489,6 +629,34 @@ Unpack a varint-prefixed UTF-8 string.
 * **Return type:**
   tuple[str, int]
 
+<a id="tgpack.primitives.unpack_svarint"></a>
+
+### tgpack.primitives.unpack_svarint(data: bytes | bytearray | memoryview, offset: int = 0) → tuple[int, int]
+
+Unpack a ZigZag + LEB128 signed 32-bit integer from *data* at *offset*.
+
+* **Parameters:**
+  * **data** (*bytes* *|* *bytearray* *|* *memoryview*) – Source buffer.
+  * **offset** (*int* *,* *optional*) – Starting byte offset (default `0`).
+* **Returns:**
+  `(value, new_offset)`.
+* **Return type:**
+  tuple[int, int]
+
+<a id="tgpack.primitives.unpack_timestamp32"></a>
+
+### tgpack.primitives.unpack_timestamp32(data: bytes | bytearray | memoryview, offset: int = 0) → tuple[datetime, int]
+
+Unpack a 4-byte unsigned UTC epoch timestamp into a `datetime.datetime`.
+
+* **Parameters:**
+  * **data** (*bytes* *|* *bytearray* *|* *memoryview*) – Source buffer.
+  * **offset** (*int* *,* *optional*) – Starting byte offset (default `0`).
+* **Returns:**
+  `(utc_datetime, new_offset)` with whole-second precision.
+* **Return type:**
+  tuple[datetime.datetime, int]
+
 <a id="tgpack.primitives.unpack_uint16"></a>
 
 ### tgpack.primitives.unpack_uint16(data: bytes | bytearray | memoryview, offset: int = 0) → tuple[int, int]
@@ -545,6 +713,20 @@ Unpack an unsigned 8-bit integer.
 * **Return type:**
   tuple[int, int]
 
+<a id="tgpack.primitives.unpack_uuid"></a>
+
+### tgpack.primitives.unpack_uuid(data: bytes | bytearray | memoryview, offset: int = 0) → tuple[UUID, int]
+
+Unpack a 16-byte `uuid.UUID` from *data* at *offset*.
+
+* **Parameters:**
+  * **data** (*bytes* *|* *bytearray* *|* *memoryview*) – Source buffer.
+  * **offset** (*int* *,* *optional*) – Starting byte offset (default `0`).
+* **Returns:**
+  `(uuid_obj, new_offset)`.
+* **Return type:**
+  tuple[uuid.UUID, int]
+
 <a id="tgpack.primitives.unpack_varint"></a>
 
 ### tgpack.primitives.unpack_varint(data: bytes | bytearray | memoryview, offset: int = 0) → tuple[int, int]
@@ -559,4 +741,4 @@ Unpack a variable-length integer.
 * **Return type:**
   tuple[int, int]
 * **Raises:**
-  **ValueError** – If the varint is truncated or exceeds 4,294,967,295.
+  **ValueError** – If the varint is truncated, overlong, or exceeds 4,294,967,295.
