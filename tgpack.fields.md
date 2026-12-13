@@ -37,6 +37,14 @@ score: UInt8 = field(ge=0, le=100, default=50)
   * [`read`](#tgpack.fields.BitFlags.read)
   * [`validate`](#tgpack.fields.BitFlags.validate)
   * [`write`](#tgpack.fields.BitFlags.write)
+* [`BitStruct`](#tgpack.fields.BitStruct)
+  * [`read`](#tgpack.fields.BitStruct.read)
+  * [`validate`](#tgpack.fields.BitStruct.validate)
+  * [`write`](#tgpack.fields.BitStruct.write)
+* [`Bits`](#tgpack.fields.Bits)
+  * [`read`](#tgpack.fields.Bits.read)
+  * [`validate`](#tgpack.fields.Bits.validate)
+  * [`write`](#tgpack.fields.Bits.write)
 * [`Bool`](#tgpack.fields.Bool)
   * [`read`](#tgpack.fields.Bool.read)
   * [`validate`](#tgpack.fields.Bool.validate)
@@ -55,8 +63,8 @@ score: UInt8 = field(ge=0, le=100, default=50)
   * [`name`](#tgpack.fields.FieldInfo.name)
   * [`field`](#tgpack.fields.FieldInfo.field)
   * [`default`](#tgpack.fields.FieldInfo.default)
-  * [`has_default`](#tgpack.fields.FieldInfo.has_default)
   * [`validators`](#tgpack.fields.FieldInfo.validators)
+  * [`has_default`](#tgpack.fields.FieldInfo.has_default)
 * [`FieldSpec`](#tgpack.fields.FieldSpec)
   * [`default`](#tgpack.fields.FieldSpec.default)
   * [`validators`](#tgpack.fields.FieldSpec.validators)
@@ -83,15 +91,28 @@ score: UInt8 = field(ge=0, le=100, default=50)
   * [`read`](#tgpack.fields.RawBytes.read)
   * [`validate`](#tgpack.fields.RawBytes.validate)
   * [`write`](#tgpack.fields.RawBytes.write)
+* [`SVarInt`](#tgpack.fields.SVarInt)
+  * [`read`](#tgpack.fields.SVarInt.read)
+  * [`size_of`](#tgpack.fields.SVarInt.size_of)
+  * [`validate`](#tgpack.fields.SVarInt.validate)
+  * [`write`](#tgpack.fields.SVarInt.write)
 * [`Str`](#tgpack.fields.Str)
   * [`read`](#tgpack.fields.Str.read)
   * [`size_of`](#tgpack.fields.Str.size_of)
   * [`validate`](#tgpack.fields.Str.validate)
   * [`write`](#tgpack.fields.Str.write)
+* [`Timestamp32`](#tgpack.fields.Timestamp32)
+  * [`read`](#tgpack.fields.Timestamp32.read)
+  * [`validate`](#tgpack.fields.Timestamp32.validate)
+  * [`write`](#tgpack.fields.Timestamp32.write)
 * [`UInt16`](#tgpack.fields.UInt16)
 * [`UInt32`](#tgpack.fields.UInt32)
 * [`UInt64`](#tgpack.fields.UInt64)
 * [`UInt8`](#tgpack.fields.UInt8)
+* [`UUID`](#tgpack.fields.UUID)
+  * [`read`](#tgpack.fields.UUID.read)
+  * [`validate`](#tgpack.fields.UUID.validate)
+  * [`write`](#tgpack.fields.UUID.write)
 * [`VarInt`](#tgpack.fields.VarInt)
   * [`read`](#tgpack.fields.VarInt.read)
   * [`size_of`](#tgpack.fields.VarInt.size_of)
@@ -130,15 +151,17 @@ Deserialize a bitmask byte to named flags.
   Flag name -> boolean mapping.
 * **Return type:**
   dict[str, bool]
+* **Raises:**
+  [**UnpackError**](tgpack.exceptions#tgpack.exceptions.UnpackError) – If unused high bits are non-zero
 
 <a id="tgpack.fields.BitFlags.validate"></a>
 
-#### validate(value: dict[str, bool] | int) → None
+#### validate(value: Any) → None
 
 Validate flags dict or int bitmask.
 
 * **Parameters:**
-  **value** (*dict* *[**str* *,* *bool* *]*  *|* *int*) – `dict[str, bool]` or `int`.
+  **value** (*Any*) – Value to validate.
 * **Raises:**
   [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If the value is not a dict or int, contains unknown flags, or has invalid
       types. Also raises if the int is out of range for the number of flags.
@@ -152,6 +175,106 @@ Serialize flags to a single bitmask byte.
 * **Parameters:**
   * **buf** ([*Buffer*](tgpack.buffer#tgpack.buffer.Buffer)) – Target buffer.
   * **value** (*dict* *[**str* *,* *bool* *]*  *|* *int*) – Flag values.
+
+<a id="tgpack.fields.BitStruct"></a>
+
+### *class* tgpack.fields.BitStruct
+
+Bases: [`Field`](#tgpack.fields.Field)
+
+Pack multiple named unsigned bit-fields into the minimum number of bytes.
+
+Must be parameterized with `(name, bits)` pairs:
+
+```python
+settings: BitStruct[("mode", 3), ("active", 1), ("level", 4)] # 1 byte
+```
+
+<a id="tgpack.fields.BitStruct.read"></a>
+
+#### read(reader: [Reader](tgpack.buffer#tgpack.buffer.Reader)) → dict[str, int]
+
+Deserialize packed bit-fields.
+
+* **Parameters:**
+  **reader** ([*Reader*](tgpack.buffer#tgpack.buffer.Reader)) – Source reader.
+* **Returns:**
+  Field name -> unsigned integer mapping.
+* **Return type:**
+  dict[str, int]
+* **Raises:**
+  [**UnpackError**](tgpack.exceptions#tgpack.exceptions.UnpackError) – If bytes are truncated or unused high padding bits are non-zero.
+
+<a id="tgpack.fields.BitStruct.validate"></a>
+
+#### validate(value: Any) → None
+
+Validate a dictionary of named bit-field values.
+
+* **Parameters:**
+  **value** (*Any*) – Value to validate.
+* **Raises:**
+  [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If *value* is not a `dict`, contains unknown keys, has invalid types, or
+      any field value exceeds its configured bit width.
+
+<a id="tgpack.fields.BitStruct.write"></a>
+
+#### write(buf: [Buffer](tgpack.buffer#tgpack.buffer.Buffer), value: dict[str, int]) → None
+
+Pack named bit-fields LSB-first into `ceil(total_bits / 8)` little-endian
+bytes.
+
+Omitted fields default to 0.
+
+* **Parameters:**
+  * **buf** ([*Buffer*](tgpack.buffer#tgpack.buffer.Buffer)) – Target buffer.
+  * **value** (*dict* *[**str* *,* *int* *]*) – Field name -> value mapping.
+
+<a id="tgpack.fields.Bits"></a>
+
+### *class* tgpack.fields.Bits
+
+Bases: [`Field`](#tgpack.fields.Field)
+
+Unsigned N-bit integer field packed into `ceil(N / 8)` big-endian bytes.
+
+Must be parameterized with a bit width 1 to 64: `Bits[4]`
+
+<a id="tgpack.fields.Bits.read"></a>
+
+#### read(reader: [Reader](tgpack.buffer#tgpack.buffer.Reader)) → int
+
+Deserialize an unsigned N-bit integer.
+
+* **Parameters:**
+  **reader** ([*Reader*](tgpack.buffer#tgpack.buffer.Reader)) – Source reader.
+* **Returns:**
+  The deserialized unsigned integer.
+* **Return type:**
+  int
+* **Raises:**
+  [**UnpackError**](tgpack.exceptions#tgpack.exceptions.UnpackError) – If bytes are truncated or the value exceeds the configured bit width.
+
+<a id="tgpack.fields.Bits.validate"></a>
+
+#### validate(value: Any) → None
+
+Validate an unsigned integer fits in the configured bit width.
+
+* **Parameters:**
+  **value** (*Any*) – Value to validate.
+* **Raises:**
+  [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If *value* is not an `int` or is outside range 0 to 2\*\*width - 1.
+
+<a id="tgpack.fields.Bits.write"></a>
+
+#### write(buf: [Buffer](tgpack.buffer#tgpack.buffer.Buffer), value: int) → None
+
+Serialize the unsigned N-bit integer in big-endian byte order.
+
+* **Parameters:**
+  * **buf** ([*Buffer*](tgpack.buffer#tgpack.buffer.Buffer)) – Target buffer.
+  * **value** (*int*) – Unsigned integer to write.
 
 <a id="tgpack.fields.Bool"></a>
 
@@ -175,6 +298,8 @@ Deserialize a boolean.
   The deserialized boolean value.
 * **Return type:**
   bool
+* **Raises:**
+  [**UnpackError**](tgpack.exceptions#tgpack.exceptions.UnpackError) – If the byte is not `0x00` or `0x01`.
 
 <a id="tgpack.fields.Bool.validate"></a>
 
@@ -359,15 +484,6 @@ Default value or [`MISSING`](#tgpack.fields.MISSING).
 * **Type:**
   Any
 
-<a id="tgpack.fields.FieldInfo.has_default"></a>
-
-#### has_default
-
-Whether a default value was provided.
-
-* **Type:**
-  bool
-
 <a id="tgpack.fields.FieldInfo.validators"></a>
 
 #### validators
@@ -377,7 +493,7 @@ Extra validators to run after type-level validation.
 * **Type:**
   list[callable]
 
-<a id="id0"></a>
+<a id="tgpack.fields.FieldInfo.has_default"></a>
 
 #### *property* has_default *: bool*
 
@@ -448,12 +564,12 @@ Deserialize exactly `_size` bytes.
 
 <a id="tgpack.fields.FixedBytes.validate"></a>
 
-#### validate(value: bytes) → None
+#### validate(value: Any) → None
 
 Validate that bytes fit in the fixed width.
 
 * **Parameters:**
-  **value** (*bytes*) – Must be `bytes`.
+  **value** (*bytes*) – Value to validate.
 * **Raises:**
   [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If the data is too long or not bytes.
 
@@ -503,12 +619,12 @@ Deserialize a fixed-width string (strips NUL bytes).
 
 <a id="tgpack.fields.FixedStr.validate"></a>
 
-#### validate(value: str) → None
+#### validate(value: Any) → None
 
 Validate a string fits in the fixed width.
 
 * **Parameters:**
-  **value** (*str*) – Must be a `str` whose UTF-8 encoding fits.
+  **value** (*Any*) – Value to validate.
 * **Raises:**
   [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If the value is not a string, contains invalid UTF-8 characters or exceeds
       the maximum byte limit.
@@ -648,12 +764,12 @@ Deserialize a varint-prefixed byte sequence.
 
 <a id="tgpack.fields.RawBytes.validate"></a>
 
-#### validate(value: bytes) → None
+#### validate(value: Any) → None
 
 Validate a bytes value.
 
 * **Parameters:**
-  **value** (*bytes*) – Must be `bytes`.
+  **value** (*Any*) – Value to validate.
 * **Raises:**
   [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If the value is not bytes.
 
@@ -666,6 +782,63 @@ Serialize with varint length prefix.
 * **Parameters:**
   * **buf** ([*Buffer*](tgpack.buffer#tgpack.buffer.Buffer)) – Target buffer.
   * **value** (*bytes*) – Byte data.
+
+<a id="tgpack.fields.SVarInt"></a>
+
+### *class* tgpack.fields.SVarInt
+
+Bases: [`Field`](#tgpack.fields.Field)
+
+Signed variable-length integer (ZigZag + LEB128, 32-bit signed).
+
+Encodes small negative and positive integers compactly: 0, -1, 1 each take 1 byte
+(up to 5 bytes for -2,147,483,648 to 2,147,483,647).
+
+<a id="tgpack.fields.SVarInt.read"></a>
+
+#### read(reader: [Reader](tgpack.buffer#tgpack.buffer.Reader)) → int
+
+Deserialize a ZigZag + LEB128 signed integer.
+
+* **Parameters:**
+  **reader** ([*Reader*](tgpack.buffer#tgpack.buffer.Reader)) – Source reader.
+* **Returns:**
+  Decoded signed 32-bit integer.
+* **Return type:**
+  int
+
+<a id="tgpack.fields.SVarInt.size_of"></a>
+
+#### size_of(value: int) → int
+
+Exact byte size of *value* in ZigZag + LEB128 (1-5 bytes).
+
+* **Parameters:**
+  **value** (*int*) – Signed 32-bit integer to calculate the serialized size of.
+* **Returns:**
+  Serialized size in bytes (1-5).
+* **Return type:**
+  int
+
+<a id="tgpack.fields.SVarInt.validate"></a>
+
+#### validate(value: Any) → None
+
+Validate that the value is a signed 32-bit integer.
+
+* **Parameters:**
+  * **value** (*Any*) – Value to validate.
+  * **ValidationError** – If the value is not an integer or falls outside the signed 32-bit range.
+
+<a id="tgpack.fields.SVarInt.write"></a>
+
+#### write(buf: [Buffer](tgpack.buffer#tgpack.buffer.Buffer), value: int) → None
+
+Serialize a 32-bit signed integer using ZigZag + LEB128.
+
+* **Parameters:**
+  * **buf** ([*Buffer*](tgpack.buffer#tgpack.buffer.Buffer)) – Target buffer.
+  * **value** (*int*) – Signed 32-bit integer to serialize.
 
 <a id="tgpack.fields.Str"></a>
 
@@ -714,12 +887,12 @@ Byte size including varint length prefix.
 
 <a id="tgpack.fields.Str.validate"></a>
 
-#### validate(value: str) → None
+#### validate(value: Any) → None
 
 Validate a string value.
 
 * **Parameters:**
-  **value** (*str*) – Must be a `str` encodable as UTF-8.
+  **value** (*Any*) – Value to validate.
 * **Raises:**
   [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If the value is not a string, contains invalid UTF-8 characters or exceeds
       the maximum byte limit.
@@ -733,6 +906,51 @@ Serialize the string with varint length prefix.
 * **Parameters:**
   * **buf** ([*Buffer*](tgpack.buffer#tgpack.buffer.Buffer)) – Target buffer.
   * **value** (*str*) – String value.
+
+<a id="tgpack.fields.Timestamp32"></a>
+
+### *class* tgpack.fields.Timestamp32
+
+Bases: [`Field`](#tgpack.fields.Field)
+
+4-byte unsigned UTC Unix epoch timestamp (1970-01-01 to 2106-02-07).
+
+Requires a timezone-aware `datetime.datetime` on input and returns a UTC
+`datetime.datetime` (whole-second precision) on unpack.
+
+<a id="tgpack.fields.Timestamp32.read"></a>
+
+#### read(reader: [Reader](tgpack.buffer#tgpack.buffer.Reader)) → datetime
+
+Deserialize a big-endian 4-byte unsigned epoch into a UTC datetime.
+
+* **Parameters:**
+  **reader** ([*Reader*](tgpack.buffer#tgpack.buffer.Reader)) – Source reader.
+* **Returns:**
+  UTC timezone-aware datetime (whole-second precision).
+* **Return type:**
+  datetime.datetime
+
+<a id="tgpack.fields.Timestamp32.validate"></a>
+
+#### validate(value: Any) → None
+
+Validate a timezone-aware `datetime.datetime` within 32-bit epoch range.
+
+* **Parameters:**
+  **value** (*Any*) – Value to validate.
+* **Raises:**
+  [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If *value* is not a timezone-aware `datetime` or its epoch is out of range.
+
+<a id="tgpack.fields.Timestamp32.write"></a>
+
+#### write(buf: [Buffer](tgpack.buffer#tgpack.buffer.Buffer), value: datetime) → None
+
+Serialize a timezone-aware datetime as a big-endian 4-byte unsigned epoch.
+
+* **Parameters:**
+  * **buf** ([*Buffer*](tgpack.buffer#tgpack.buffer.Buffer)) – Target buffer.
+  * **value** (*datetime.datetime*) – Timezone-aware datetime to write.
 
 <a id="tgpack.fields.UInt16"></a>
 
@@ -767,6 +985,48 @@ Bases: `_IntField`
 
 Unsigned 8-bit integer field (1 byte, range 0 to 255).
 
+<a id="tgpack.fields.UUID"></a>
+
+### *class* tgpack.fields.UUID
+
+Bases: [`Field`](#tgpack.fields.Field)
+
+128-bit UUID stored as 16 raw bytes (`uuid.UUID`).
+
+<a id="tgpack.fields.UUID.read"></a>
+
+#### read(reader: [Reader](tgpack.buffer#tgpack.buffer.Reader)) → UUID
+
+Deserialize 16 raw bytes into a `uuid.UUID`.
+
+* **Parameters:**
+  **reader** ([*Reader*](tgpack.buffer#tgpack.buffer.Reader)) – Source reader.
+* **Returns:**
+  The deserialized UUID.
+* **Return type:**
+  uuid.UUID
+
+<a id="tgpack.fields.UUID.validate"></a>
+
+#### validate(value: Any) → None
+
+Validate that *value* is a `uuid.UUID`.
+
+* **Parameters:**
+  **value** (*Any*) – Value to validate.
+* **Raises:**
+  [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If *value* is not a `uuid.UUID`.
+
+<a id="tgpack.fields.UUID.write"></a>
+
+#### write(buf: [Buffer](tgpack.buffer#tgpack.buffer.Buffer), value: UUID) → None
+
+Serialize a UUID as 16 raw bytes.
+
+* **Parameters:**
+  * **buf** ([*Buffer*](tgpack.buffer#tgpack.buffer.Buffer)) – Target buffer.
+  * **value** (*uuid.UUID*) – UUID instance to write.
+
 <a id="tgpack.fields.VarInt"></a>
 
 ### *class* tgpack.fields.VarInt
@@ -789,8 +1049,6 @@ Deserialize a LEB128-encoded integer.
   The deserialized non-negative integer.
 * **Return type:**
   int
-* **Raises:**
-  [**UnpackError**](tgpack.exceptions#tgpack.exceptions.UnpackError) – If the varint exceeds 32-bit maximum.
 
 <a id="tgpack.fields.VarInt.size_of"></a>
 
@@ -809,12 +1067,12 @@ Exact byte size of *value* in LEB128.
 
 <a id="tgpack.fields.VarInt.validate"></a>
 
-#### validate(value: int) → None
+#### validate(value: Any) → None
 
 Validate a non-negative integer.
 
 * **Parameters:**
-  **value** (*int*) – Must be `int >= 0`.
+  **value** (*Any*) – Value to validate.
 * **Raises:**
   [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If the value is not a valid non-negative 32-bit integer.
 
@@ -827,8 +1085,6 @@ Serialize using LEB128 encoding.
 * **Parameters:**
   * **buf** ([*Buffer*](tgpack.buffer#tgpack.buffer.Buffer)) – Target buffer.
   * **value** (*int*) – Non-negative integer.
-* **Raises:**
-  [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If *value* is negative or exceeds `0xFFFFFFFF`.
 
 <a id="tgpack.fields.custom_type"></a>
 
