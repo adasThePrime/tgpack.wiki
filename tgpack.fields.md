@@ -308,7 +308,7 @@ Deserialize a boolean.
 Validate that a value is an integer or boolean.
 
 * **Parameters:**
-  **value** (*Any*) – Must be `bool` or `int`.
+  **value** (*Any*) – Value to validate.
 * **Raises:**
   [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If the value is neither bool nor int.
 
@@ -429,7 +429,7 @@ Exact byte size of *value* when serialized.
 Validate that *value* is acceptable for this field.
 
 * **Parameters:**
-  **value** (*Any*) – The value to check.
+  **value** (*Any*) – Value to validate.
 * **Raises:**
   [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If the value is invalid.
 
@@ -569,7 +569,7 @@ Deserialize exactly `_size` bytes.
 Validate that bytes fit in the fixed width.
 
 * **Parameters:**
-  **value** (*bytes*) – Value to validate.
+  **value** (*Any*) – Value to validate.
 * **Raises:**
   [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If the data is too long or not bytes.
 
@@ -727,7 +727,7 @@ Deserialize with presence byte.
 Validate `None` or a valid inner value.
 
 * **Parameters:**
-  **value** (*Any*) – `None` or a value valid for the inner field.
+  **value** (*Any*) – Value to validate.
 * **Raises:**
   [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If the value is not None and fails inner validation
 
