@@ -3,5 +3,5 @@
   <a href="https://pypi.org/project/tgpack/"><b>PyPI</b></a> •
   <a href="https://github.com/adasThePrime/tgpack/issues"><b>Issues</b></a>
   <br>
-  <sub><b>Gen:</b> 13 Dec 2026, 13:26 UTC</sub>
+  <sub><b>Gen:</b> 15 Dec 2026, 17:10 UTC</sub>
 </p>
