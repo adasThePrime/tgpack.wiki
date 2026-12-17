@@ -33,6 +33,11 @@ score: UInt8 = field(ge=0, le=100, default=50)
 
 **Contents**
 
+* [`Array`](#tgpack.fields.Array)
+  * [`read`](#tgpack.fields.Array.read)
+  * [`size_of`](#tgpack.fields.Array.size_of)
+  * [`validate`](#tgpack.fields.Array.validate)
+  * [`write`](#tgpack.fields.Array.write)
 * [`BitFlags`](#tgpack.fields.BitFlags)
   * [`read`](#tgpack.fields.BitFlags.read)
   * [`validate`](#tgpack.fields.BitFlags.validate)
@@ -120,6 +125,75 @@ score: UInt8 = field(ge=0, le=100, default=50)
   * [`write`](#tgpack.fields.VarInt.write)
 * [`custom_type`](#tgpack.fields.custom_type)
 * [`field`](#tgpack.fields.field)
+
+<a id="tgpack.fields.Array"></a>
+
+### *class* tgpack.fields.Array
+
+Bases: [`Field`](#tgpack.fields.Field)
+
+Variable-length list of homogeneous items with a VarInt length prefix.
+
+Supports both unbounded `Array[T]` and bounded `Array[T, max_len]` forms:
+
+- `Array[UInt8]` - any number of `UInt8` items
+- `Array[UInt8, 8]` - up to 8 `UInt8` items (enables `fits()`)
+
+Accepts `list` or `tuple` on input and returns a `list` on unpack.
+
+<a id="tgpack.fields.Array.read"></a>
+
+#### read(reader: [Reader](tgpack.buffer#tgpack.buffer.Reader)) → list[Any]
+
+Deserialize a length-prefixed list of items from *reader*.
+
+* **Parameters:**
+  **reader** ([*Reader*](tgpack.buffer#tgpack.buffer.Reader)) – Source reader.
+* **Returns:**
+  Deserialized list of items.
+* **Return type:**
+  list[Any]
+* **Raises:**
+  [**UnpackError**](tgpack.exceptions#tgpack.exceptions.UnpackError) – If the length exceeds `max_len` or bytes are truncated/malformed.
+
+<a id="tgpack.fields.Array.size_of"></a>
+
+#### size_of(value: list[Any] | tuple[Any, ...]) → int
+
+Exact packed byte size of *value*.
+
+* **Parameters:**
+  **value** (*list* *[**Any* *]*  *|* *tuple* *[**Any* *,*  *...* *]*) – Sequence of items to measure.
+* **Returns:**
+  Total byte size including the VarInt length prefix.
+* **Return type:**
+  int
+* **Raises:**
+  [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If *value* fails validation.
+
+<a id="tgpack.fields.Array.validate"></a>
+
+#### validate(value: Any) → None
+
+Validate a sequence of items against length and inner-field constraints.
+
+* **Parameters:**
+  **value** (*Any*) – Value to validate.
+* **Raises:**
+  [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If *value* is not a `list`/`tuple`, exceeds `max_len`, or any element
+      fails inner validation.
+
+<a id="tgpack.fields.Array.write"></a>
+
+#### write(buf: [Buffer](tgpack.buffer#tgpack.buffer.Buffer), value: list[Any] | tuple[Any, ...]) → None
+
+Serialize the length prefix and each item into *buf*.
+
+* **Parameters:**
+  * **buf** ([*Buffer*](tgpack.buffer#tgpack.buffer.Buffer)) – Target buffer.
+  * **value** (*list* *[**Any* *]*  *|* *tuple* *[**Any* *,*  *...* *]*) – Sequence of items to serialize.
+* **Raises:**
+  [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If the length exceeds 32-bit VarInt range.
 
 <a id="tgpack.fields.BitFlags"></a>
 
@@ -827,8 +901,9 @@ Exact byte size of *value* in ZigZag + LEB128 (1-5 bytes).
 Validate that the value is a signed 32-bit integer.
 
 * **Parameters:**
-  * **value** (*Any*) – Value to validate.
-  * **ValidationError** – If the value is not an integer or falls outside the signed 32-bit range.
+  **value** (*Any*) – Value to validate.
+* **Raises:**
+  [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If the value is not an integer or falls outside the signed 32-bit range.
 
 <a id="tgpack.fields.SVarInt.write"></a>
 
