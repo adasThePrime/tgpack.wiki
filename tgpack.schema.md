@@ -40,6 +40,8 @@ with compact binary serialization.
   * [`to_dict`](#tgpack.schema.CallbackData.to_dict)
   * [`unpack`](#tgpack.schema.CallbackData.unpack)
   * [`unpack_bytes`](#tgpack.schema.CallbackData.unpack_bytes)
+* [`decode_prefix`](#tgpack.schema.decode_prefix)
+* [`encode_prefix`](#tgpack.schema.encode_prefix)
 
 <a id="tgpack.schema.CallbackData"></a>
 
@@ -238,3 +240,31 @@ Unpack callback data from raw bytes.
   [CallbackData](#tgpack.schema.CallbackData)
 * **Raises:**
   [**UnpackError**](tgpack.exceptions#tgpack.exceptions.UnpackError) – If the data is malformed or does not match the expected schema.
+
+<a id="tgpack.schema.decode_prefix"></a>
+
+### tgpack.schema.decode_prefix(reader: [Reader](tgpack.buffer#tgpack.buffer.Reader)) → int
+
+Decode a VarInt prefix from *reader*.
+
+* **Parameters:**
+  **reader** ([*Reader*](tgpack.buffer#tgpack.buffer.Reader)) – Source reader.
+* **Returns:**
+  Decoded prefix value.
+* **Return type:**
+  int
+* **Raises:**
+  [**UnpackError**](tgpack.exceptions#tgpack.exceptions.UnpackError) – If the prefix is overlong, truncated, or exceeds 3 bytes.
+
+<a id="tgpack.schema.encode_prefix"></a>
+
+### tgpack.schema.encode_prefix(prefix: int) → bytes
+
+Encode a schema prefix as a 1-3 byte VarInt.
+
+* **Parameters:**
+  **prefix** (*int*) – Non-negative prefix value.
+* **Returns:**
+  VarInt-encoded prefix.
+* **Return type:**
+  bytes
