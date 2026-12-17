@@ -11,6 +11,7 @@ single `except TgPackError`.
 
 **Contents**
 
+* [`HandlerNotFoundError`](#tgpack.exceptions.HandlerNotFoundError)
 * [`PackError`](#tgpack.exceptions.PackError)
 * [`PrefixConflictError`](#tgpack.exceptions.PrefixConflictError)
 * [`SchemaError`](#tgpack.exceptions.SchemaError)
@@ -18,6 +19,21 @@ single `except TgPackError`.
 * [`TgPackError`](#tgpack.exceptions.TgPackError)
 * [`UnpackError`](#tgpack.exceptions.UnpackError)
 * [`ValidationError`](#tgpack.exceptions.ValidationError)
+
+<a id="tgpack.exceptions.HandlerNotFoundError"></a>
+
+### *exception* tgpack.exceptions.HandlerNotFoundError
+
+Bases: [`UnpackError`](#tgpack.exceptions.UnpackError)
+
+Raised when a decoded schema has no handler registered in a router.
+
+<a id="paraeters"></a>
+
+## Paraeters
+
+message
+: Description including the schema name lacking a handler.
 
 <a id="tgpack.exceptions.PackError"></a>
 
