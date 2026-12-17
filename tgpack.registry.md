@@ -15,7 +15,7 @@ the matching [`CallbackData`](tgpack.schema#tgpack.schema.CallbackData) subclass
 >>> from tgpack import CallbackData, CallbackRouter, UInt8, UInt16
 >>>
 >>> class Vote(CallbackData, prefix=1):
-...     vote: UInt16
+...     poll_id: UInt16
 ...     option: UInt8
 >>>
 >>> class Page(CallbackData, prefix=2):
@@ -31,7 +31,10 @@ True
 **Contents**
 
 * [`CallbackRouter`](#tgpack.registry.CallbackRouter)
+  * [`dispatch`](#tgpack.registry.CallbackRouter.dispatch)
+  * [`dispatch_sync`](#tgpack.registry.CallbackRouter.dispatch_sync)
   * [`get_schema`](#tgpack.registry.CallbackRouter.get_schema)
+  * [`on`](#tgpack.registry.CallbackRouter.on)
   * [`register`](#tgpack.registry.CallbackRouter.register)
   * [`schemas`](#tgpack.registry.CallbackRouter.schemas)
   * [`try_unpack`](#tgpack.registry.CallbackRouter.try_unpack)
@@ -63,6 +66,44 @@ Routes packed callback data to the correct schema class.
 ...         handle_page(p)
 ```
 
+<a id="tgpack.registry.CallbackRouter.dispatch"></a>
+
+#### *async* dispatch(data: str | bytes | bytearray | memoryview, , \*args: Any, encoding: str | None = None, \*\*kwargs: Any) → Any
+
+Unpack *data* and invoke the registered handler (sync or async).
+
+* **Parameters:**
+  * **data** (*str* *|* *bytes* *|* *bytearray* *|* *memoryview*) – Encoded callback data string **or** raw packed bytes.
+  * **\*args** (*Any*) – Extra positional arguments forwarded to the handler after the unpacked
+    schema instance.
+  * **encoding** (*str* *,* *optional*) – One of [`SUPPORTED_ENCODINGS`](tgpack.encoding#tgpack.encoding.SUPPORTED_ENCODINGS). Defaults to
+    [`get_default_encoding()`](tgpack.encoding#tgpack.encoding.get_default_encoding).
+  * **\*\*kwargs** (*Any*) – Extra keyword arguments forwarded to the handler.
+* **Returns:**
+  The handler’s return value.
+* **Return type:**
+  Any
+
+<a id="tgpack.registry.CallbackRouter.dispatch_sync"></a>
+
+#### dispatch_sync(data: str | bytes | bytearray | memoryview, , \*args: Any, encoding: str | None = None, \*\*kwargs: Any) → Any
+
+Synchronously unpack *data* and invoke the registered sync handler.
+
+* **Parameters:**
+  * **data** (*str* *|* *bytes* *|* *bytearray* *|* *memoryview*) – Encoded callback data string **or** raw packed bytes.
+  * **\*args** (*Any*) – Extra positional arguments forwarded to the handler after the unpacked
+    schema instance.
+  * **encoding** (*str* *,* *optional*) – One of [`SUPPORTED_ENCODINGS`](tgpack.encoding#tgpack.encoding.SUPPORTED_ENCODINGS). Defaults to
+    [`get_default_encoding()`](tgpack.encoding#tgpack.encoding.get_default_encoding).
+  * **\*\*kwargs** (*Any*) – Extra keyword arguments forwarded to the handler.
+* **Returns:**
+  The handler’s return value.
+* **Return type:**
+  Any
+* **Raises:**
+  **TypeError** – If the matched handler is asynchronous.
+
 <a id="tgpack.registry.CallbackRouter.get_schema"></a>
 
 #### get_schema(prefix: int) → type[[CallbackData](tgpack.schema#tgpack.schema.CallbackData)] | None
@@ -75,6 +116,24 @@ Look up a schema by its prefix.
   The matching schema, or `None`.
 * **Return type:**
   type[[CallbackData](tgpack.schema#tgpack.schema.CallbackData)] | None
+
+<a id="tgpack.registry.CallbackRouter.on"></a>
+
+#### on(schema: type[[CallbackData](tgpack.schema#tgpack.schema.CallbackData)]) → Callable[[\_H], \_H]
+
+Decorator to register a handler function for *schema*.
+
+Automatically registers *schema* with the router if not already registered. Both
+sync and async handlers are supported.
+
+* **Parameters:**
+  **schema** (*type* *[*[*CallbackData*](tgpack.schema#tgpack.schema.CallbackData) *]*) – A [`CallbackData`](tgpack.schema#tgpack.schema.CallbackData) subclass with a `prefix`.
+* **Returns:**
+  Decorator that binds the function to *schema* and returns it unchanged.
+* **Return type:**
+  callable
+* **Raises:**
+  **ValueError** – If *schema* has no prefix or already has a registered handler.
 
 <a id="tgpack.registry.CallbackRouter.register"></a>
 
@@ -107,7 +166,7 @@ Read-only copy of the prefix -> schema mapping.
 
 #### try_unpack(data: str | bytes | bytearray | memoryview, , encoding: str | None = None) → [CallbackData](tgpack.schema#tgpack.schema.CallbackData) | None
 
-Try to unpack, returning `None` on any error.
+Try to unpack, returning `None` on [`TgPackError`](tgpack.exceptions#tgpack.exceptions.TgPackError).
 
 Accepts both encoded strings and raw `bytes`.
 
@@ -116,7 +175,7 @@ Accepts both encoded strings and raw `bytes`.
   * **encoding** (*str* *,* *optional*) – One of [`SUPPORTED_ENCODINGS`](tgpack.encoding#tgpack.encoding.SUPPORTED_ENCODINGS). Only used when
     *data* is a `str`.
 * **Returns:**
-  The unpacked instance, or `None` on failure.
+  The unpacked instance, or `None` on unpacking or validation error.
 * **Return type:**
   [CallbackData](tgpack.schema#tgpack.schema.CallbackData) | None
 
@@ -124,12 +183,13 @@ Accepts both encoded strings and raw `bytes`.
 
 #### try_unpack_bytes(data: bytes | bytearray | memoryview) → [CallbackData](tgpack.schema#tgpack.schema.CallbackData) | None
 
-Try to unpack raw bytes, returning `None` on any error.
+Try to unpack raw bytes, returning `None` on
+[`TgPackError`](tgpack.exceptions#tgpack.exceptions.TgPackError).
 
 * **Parameters:**
   **data** (*bytes* *|* *bytearray* *|* *memoryview*) – Raw packed bytes.
 * **Returns:**
-  The unpacked instance, or `None` on failure.
+  The unpacked instance, or `None` on unpacking or validation error.
 * **Return type:**
   [CallbackData](tgpack.schema#tgpack.schema.CallbackData) | None
 
