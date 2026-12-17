@@ -14,6 +14,7 @@ sequentially over a byte buffer.
 
 **Contents**
 
+* [`pack_array`](#tgpack.primitives.pack_array)
 * [`pack_bitflags`](#tgpack.primitives.pack_bitflags)
 * [`pack_bits`](#tgpack.primitives.pack_bits)
 * [`pack_bitstruct`](#tgpack.primitives.pack_bitstruct)
@@ -37,6 +38,7 @@ sequentially over a byte buffer.
 * [`pack_uint8`](#tgpack.primitives.pack_uint8)
 * [`pack_uuid`](#tgpack.primitives.pack_uuid)
 * [`pack_varint`](#tgpack.primitives.pack_varint)
+* [`unpack_array`](#tgpack.primitives.unpack_array)
 * [`unpack_bitflags`](#tgpack.primitives.unpack_bitflags)
 * [`unpack_bits`](#tgpack.primitives.unpack_bits)
 * [`unpack_bitstruct`](#tgpack.primitives.unpack_bitstruct)
@@ -59,6 +61,25 @@ sequentially over a byte buffer.
 * [`unpack_uint8`](#tgpack.primitives.unpack_uint8)
 * [`unpack_uuid`](#tgpack.primitives.unpack_uuid)
 * [`unpack_varint`](#tgpack.primitives.unpack_varint)
+
+<a id="tgpack.primitives.pack_array"></a>
+
+### tgpack.primitives.pack_array(values: list[Any] | tuple[Any, ...], pack_item: Callable[[Any], bytes], , max_len: int | None = None) → bytes
+
+Pack a sequence of items with a VarInt length prefix.
+
+* **Parameters:**
+  * **values** (*list* *[**Any* *]*  *|* *tuple* *[**Any* *,*  *...* *]*) – Sequence of items to pack.
+  * **pack_item** (*callable*) – Item packer function `(item) -> bytes` (e.g. [`pack_uint8()`](#tgpack.primitives.pack_uint8)).
+  * **max_len** (*int* *,* *optional*) – Optional maximum allowed item count in range 0 to 4,294,967,295.
+* **Returns:**
+  VarInt length prefix followed by the packed items.
+* **Return type:**
+  bytes
+* **Raises:**
+  * **TypeError** – If *values* is not a `list`/`tuple`, *pack_item* is not callable, or
+        *max_len* is not an `int` (or is a `bool`).
+  * **ValueError** – If *max_len* is out of range or `len(values) > max_len`.
 
 <a id="tgpack.primitives.pack_bitflags"></a>
 
@@ -166,7 +187,8 @@ Pack a string into exactly *size* bytes (zero-padded).
 * **Return type:**
   bytes
 * **Raises:**
-  **ValueError** – If the UTF-8 encoding exceeds *size* bytes.
+  * **TypeError** – If *value* is not a `str`.
+  * **ValueError** – If the UTF-8 encoding exceeds *size* bytes.
 
 <a id="tgpack.primitives.pack_float16"></a>
 
@@ -259,6 +281,8 @@ Pack multiple values by calling their pack functions.
   Concatenated packed bytes.
 * **Return type:**
   bytes
+* **Raises:**
+  **TypeError** – If any item is not a non-empty tuple whose first element is callable.
 
 ### Examples
 
@@ -413,6 +437,28 @@ bytes except the last.
   bytes
 * **Raises:**
   **ValueError** – If the value is negative, exceeds 4,294,967,295, or is not an integer.
+
+<a id="tgpack.primitives.unpack_array"></a>
+
+### tgpack.primitives.unpack_array(data: bytes | bytearray | memoryview, unpack_item: Callable[[bytes | bytearray | memoryview, int], tuple[Any, int]], offset: int = 0, , max_len: int | None = None) → tuple[list[Any], int]
+
+Unpack a VarInt length-prefixed sequence of items from *data* at *offset*.
+
+* **Parameters:**
+  * **data** (*bytes* *|* *bytearray* *|* *memoryview*) – Source buffer.
+  * **unpack_item** (*callable*) – Item unpacker function `(data, offset) -> (item, new_offset)`
+    (e.g. [`unpack_uint8()`](#tgpack.primitives.unpack_uint8)).
+  * **offset** (*int* *,* *optional*) – Starting byte offset (default `0`).
+  * **max_len** (*int* *,* *optional*) – Optional maximum allowed item count in range 0 to 4,294,967,295.
+* **Returns:**
+  `(items, new_offset)`.
+* **Return type:**
+  tuple[list[Any], int]
+* **Raises:**
+  * **TypeError** – If *unpack_item* is not callable or *max_len* is not an `int`.
+  * **ValueError** – If *max_len* is out of range, the count exceeds *max_len*, *offset* is negative,
+        the buffer is truncated/malformed, or *unpack_item* does not advance the buffer
+        position.
 
 <a id="tgpack.primitives.unpack_bitflags"></a>
 
