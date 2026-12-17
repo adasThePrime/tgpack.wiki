@@ -32,6 +32,7 @@
 <details>
 <summary><a href="tgpack.exceptions">tgpack.exceptions</a></summary>
 
+* [`HandlerNotFoundError`](tgpack.exceptions#tgpack.exceptions.HandlerNotFoundError)
 * [`PackError`](tgpack.exceptions#tgpack.exceptions.PackError)
 * [`PrefixConflictError`](tgpack.exceptions#tgpack.exceptions.PrefixConflictError)
 * [`SchemaError`](tgpack.exceptions#tgpack.exceptions.SchemaError)
@@ -45,6 +46,7 @@
 <details>
 <summary><a href="tgpack.fields">tgpack.fields</a></summary>
 
+* [`Array`](tgpack.fields#tgpack.fields.Array)
 * [`BitFlags`](tgpack.fields#tgpack.fields.BitFlags)
 * [`BitStruct`](tgpack.fields#tgpack.fields.BitStruct)
 * [`Bits`](tgpack.fields#tgpack.fields.Bits)
@@ -82,6 +84,7 @@
 <details>
 <summary><a href="tgpack.primitives">tgpack.primitives</a></summary>
 
+* [`pack_array`](tgpack.primitives#tgpack.primitives.pack_array)
 * [`pack_bitflags`](tgpack.primitives#tgpack.primitives.pack_bitflags)
 * [`pack_bits`](tgpack.primitives#tgpack.primitives.pack_bits)
 * [`pack_bitstruct`](tgpack.primitives#tgpack.primitives.pack_bitstruct)
@@ -105,6 +108,7 @@
 * [`pack_uint8`](tgpack.primitives#tgpack.primitives.pack_uint8)
 * [`pack_uuid`](tgpack.primitives#tgpack.primitives.pack_uuid)
 * [`pack_varint`](tgpack.primitives#tgpack.primitives.pack_varint)
+* [`unpack_array`](tgpack.primitives#tgpack.primitives.unpack_array)
 * [`unpack_bitflags`](tgpack.primitives#tgpack.primitives.unpack_bitflags)
 * [`unpack_bits`](tgpack.primitives#tgpack.primitives.unpack_bits)
 * [`unpack_bitstruct`](tgpack.primitives#tgpack.primitives.unpack_bitstruct)
@@ -141,6 +145,8 @@
 <summary><a href="tgpack.schema">tgpack.schema</a></summary>
 
 * [`CallbackData`](tgpack.schema#tgpack.schema.CallbackData)
+* [`decode_prefix`](tgpack.schema#tgpack.schema.decode_prefix)
+* [`encode_prefix`](tgpack.schema#tgpack.schema.encode_prefix)
 
 </details>
 
