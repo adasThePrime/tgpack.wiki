@@ -70,6 +70,8 @@ score: UInt8 = field(ge=0, le=100, default=50)
   * [`default`](#tgpack.fields.FieldInfo.default)
   * [`validators`](#tgpack.fields.FieldInfo.validators)
   * [`has_default`](#tgpack.fields.FieldInfo.has_default)
+  * [`is_maybe`](#tgpack.fields.FieldInfo.is_maybe)
+  * [`has_validators`](#tgpack.fields.FieldInfo.has_validators)
 * [`FieldSpec`](#tgpack.fields.FieldSpec)
   * [`default`](#tgpack.fields.FieldSpec.default)
   * [`validators`](#tgpack.fields.FieldSpec.validators)
@@ -87,6 +89,8 @@ score: UInt8 = field(ge=0, le=100, default=50)
 * [`Int32`](#tgpack.fields.Int32)
 * [`Int64`](#tgpack.fields.Int64)
 * [`Int8`](#tgpack.fields.Int8)
+  * [`read`](#tgpack.fields.Int8.read)
+  * [`write`](#tgpack.fields.Int8.write)
 * [`MISSING`](#tgpack.fields.MISSING)
 * [`Maybe`](#tgpack.fields.Maybe)
   * [`read`](#tgpack.fields.Maybe.read)
@@ -114,6 +118,8 @@ score: UInt8 = field(ge=0, le=100, default=50)
 * [`UInt32`](#tgpack.fields.UInt32)
 * [`UInt64`](#tgpack.fields.UInt64)
 * [`UInt8`](#tgpack.fields.UInt8)
+  * [`read`](#tgpack.fields.UInt8.read)
+  * [`write`](#tgpack.fields.UInt8.write)
 * [`UUID`](#tgpack.fields.UUID)
   * [`read`](#tgpack.fields.UUID.read)
   * [`validate`](#tgpack.fields.UUID.validate)
@@ -168,8 +174,6 @@ Exact packed byte size of *value*.
   Total byte size including the VarInt length prefix.
 * **Return type:**
   int
-* **Raises:**
-  [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If *value* fails validation.
 
 <a id="tgpack.fields.Array.validate"></a>
 
@@ -192,8 +196,6 @@ Serialize the length prefix and each item into *buf*.
 * **Parameters:**
   * **buf** ([*Buffer*](tgpack.buffer#tgpack.buffer.Buffer)) – Target buffer.
   * **value** (*list* *[**Any* *]*  *|* *tuple* *[**Any* *,*  *...* *]*) – Sequence of items to serialize.
-* **Raises:**
-  [**ValidationError**](tgpack.exceptions#tgpack.exceptions.ValidationError) – If the length exceeds 32-bit VarInt range.
 
 <a id="tgpack.fields.BitFlags"></a>
 
@@ -569,13 +571,29 @@ Extra validators to run after type-level validation.
 
 <a id="tgpack.fields.FieldInfo.has_default"></a>
 
-#### *property* has_default *: bool*
+#### has_default
 
-Whether this field has a default value.
+`True` if a default value was provided, `False` otherwise.
 
-* **Returns:**
-  `True` if a default value was provided, `False` otherwise.
-* **Return type:**
+* **Type:**
+  bool
+
+<a id="tgpack.fields.FieldInfo.is_maybe"></a>
+
+#### is_maybe
+
+`True` if *field* is an instance of [`Maybe`](#tgpack.fields.Maybe).
+
+* **Type:**
+  bool
+
+<a id="tgpack.fields.FieldInfo.has_validators"></a>
+
+#### has_validators
+
+`True` if *validators* is non-empty.
+
+* **Type:**
   bool
 
 <a id="tgpack.fields.FieldSpec"></a>
@@ -761,6 +779,31 @@ Signed 64-bit integer field (8 bytes, range -9,223,372,036,854,775,808 to
 Bases: `_IntField`
 
 Signed 8-bit integer field (1 byte, range -128 to 127).
+
+<a id="tgpack.fields.Int8.read"></a>
+
+#### read(reader: [Reader](tgpack.buffer#tgpack.buffer.Reader)) → int
+
+Deserialize a signed 8-bit integer from a single byte.
+
+* **Parameters:**
+  **reader** ([*Reader*](tgpack.buffer#tgpack.buffer.Reader)) – Source reader.
+* **Returns:**
+  The deserialized integer value (-128 to 127).
+* **Return type:**
+  int
+* **Raises:**
+  [**UnpackError**](tgpack.exceptions#tgpack.exceptions.UnpackError) – If no bytes remain in *reader*.
+
+<a id="tgpack.fields.Int8.write"></a>
+
+#### write(buf: [Buffer](tgpack.buffer#tgpack.buffer.Buffer), value: int) → None
+
+Serialize a signed 8-bit integer directly as a single byte.
+
+* **Parameters:**
+  * **buf** ([*Buffer*](tgpack.buffer#tgpack.buffer.Buffer)) – Target buffer.
+  * **value** (*int*) – Integer value (-128 to 127)
 
 <a id="tgpack.fields.MISSING"></a>
 
@@ -1059,6 +1102,29 @@ Unsigned 64-bit integer field (8 bytes, range 0 to
 Bases: `_IntField`
 
 Unsigned 8-bit integer field (1 byte, range 0 to 255).
+
+<a id="tgpack.fields.UInt8.read"></a>
+
+#### read(reader: [Reader](tgpack.buffer#tgpack.buffer.Reader)) → int
+
+Deserialize an unsigned 8-bit integer from a single byte.
+
+* **Parameters:**
+  **reader** ([*Reader*](tgpack.buffer#tgpack.buffer.Reader)) – Source reader.
+* **Returns:**
+  The deserialized integer value (0-255).
+* **Return type:**
+  int
+
+<a id="tgpack.fields.UInt8.write"></a>
+
+#### write(buf: [Buffer](tgpack.buffer#tgpack.buffer.Buffer), value: int) → None
+
+Serialize an unsigned 8-bit integer directly as a single byte.
+
+* **Parameters:**
+  * **buf** ([*Buffer*](tgpack.buffer#tgpack.buffer.Buffer)) – Target buffer.
+  * **value** (*int*) – Integer value (0-255).
 
 <a id="tgpack.fields.UUID"></a>
 
