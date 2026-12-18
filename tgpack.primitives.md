@@ -468,15 +468,16 @@ Unpack a bitmask byte into named boolean flags.
 
 * **Parameters:**
   * **data** (*bytes* *|* *bytearray* *|* *memoryview*) – Source buffer.
-  * **names** (*list* *[**str* *]*) – Flag names in bit order (LSB first, up to 8 unique names).
+  * **names** (*list* *[**str* *]*  *|* *tuple* *[**str* *,*  *...* *]*) – Flag names in bit order (LSB first, up to 8 unique names).
   * **offset** (*int* *,* *optional*) – Byte offset (default `0`).
 * **Returns:**
   `(flags_dict, new_offset)`
 * **Return type:**
   tuple[dict[str, bool], int]
 * **Raises:**
-  **ValueError** – If *names* has more than 8 items, contains duplicates, or unused high bits are
-      non-zero.
+  * **TypeError** – If *names* is not a `list` or `tuple` of non-empty strings.
+  * **ValueError** – If *names* has more than 8 items, contains duplicates, or unused high bits are
+        non-zero.
 
 <a id="tgpack.primitives.unpack_bits"></a>
 
@@ -787,4 +788,5 @@ Unpack a variable-length integer.
 * **Return type:**
   tuple[int, int]
 * **Raises:**
-  **ValueError** – If the varint is truncated, overlong, or exceeds 4,294,967,295.
+  **ValueError** – If *offset* is negative, or the varint is truncated, overlong, or exceeds
+      4,294,967,295.
